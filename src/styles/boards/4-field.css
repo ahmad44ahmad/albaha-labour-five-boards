@@ -1,0 +1,19 @@
+/* 4 */
+body[data-b="3"] #b3{display:grid;grid-template-columns:minmax(0,67fr) minmax(0,33fr)}
+#b3 .side{grid-template-rows:auto minmax(0,1fr)}
+#field .dim{opacity:.12}
+.ctx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem 1.6rem;margin-block-start:.35rem;padding-block-start:.4rem;border-block-start:1px solid var(--b20);font-size:var(--s);line-height:1.45}
+.gov{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+.gov span{font-weight:600}
+.gov button{padding:.05rem .6rem;border-radius:4px;background:var(--t20)}
+.gov button:hover{background:var(--t40)}
+.fig{display:grid;margin-block-start:.2rem}
+.fig li+li{border-block-start:1px solid var(--line)}
+.fig button{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:.7rem;align-items:center;width:100%;padding-block:.24rem;line-height:1.4}
+.fig button>b{font-size:1.5rem;font-weight:800;text-align:end;line-height:1.1}
+.fig button span{font-size:var(--s)}
+.fig button:hover span,.nat button:hover span{text-decoration:underline;text-underline-offset:.25em}
+.nat{flex:1;display:grid;align-content:space-between;margin-block-start:.3rem;min-height:0}
+.nat button{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.5rem;width:100%;line-height:1.4;padding-block:.14rem;font-size:var(--s);align-items:start}
+.nat i{font-style:normal;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--navy);color:#FFF;display:grid;place-items:center;font-weight:600;font-size:.8rem;line-height:1}
+.nat small{font-size:var(--s);color:var(--mut)}

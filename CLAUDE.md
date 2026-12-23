@@ -1,0 +1,46 @@
+# CLAUDE.md: albaha-labour-five-boards
+
+Five interactive Arabic (RTL) boards on Al-Baha's labour market, 2016 to 2026: the sister of `ten-years-five-boards`. The deliverable is
+ONE self-contained file, `dist/index.html`, pasted whole into a Google Sites embed or served by GitHub Pages. `src/` is the source of truth;
+`dist/` is built, never committed. The repository is public: no secrets, keys or personal data.
+A push to `main` that passes every check is published at once: https://ahmad44ahmad.github.io/albaha-labour-five-boards/
+
+## Commands
+```
+npm ci                 # once; then `npx playwright install chromium webkit` for the checks
+npm run data           # src/data/labour.json, sources/series-excerpt.json and sources/seal.json, from sources/ and C:/dev/rasd-albaha/data (read only, local)
+npm run build          # dist/index.html, dist/og.jpg       (npm run dev: rebuild on change, http://localhost:4173)
+npm run og             # redraw src/assets/og.jpg from the built page (build first, and again after)
+npm test               # build, then every check side by side; ENGINES=chromium,webkit adds Safari's engine
+```
+- `check:copy`: the figures, ranks, years and conditions of the prose, recomputed from `sources/` with its own arithmetic, not the page's module, and looked
+  for in their own sentence; every cell of `labour.json` against its table; `sources/seal.json` (checksums), so a source changed without `npm run data` fails.
+  It cannot check a sentence whose source is a news page (the health staff of 2027, the wording of an event): those are read by a person, `docs/SOURCES.md`.
+- `verify:sim`: board 5's goals against a search on the source table; `--self-test` plants four faults (the prototype's bar among them).
+- `verify:layout` / `verify:phone`: every state of every board, by its address and by its tab: labels or dots on one another, text outside its card, a chart
+  drawn for another size than it is shown at, a percent sign on the wrong side, sideways scroll, words under 12 px, a face that is not loaded; board 4's sheet of events and every tooltip too. `--self-test` spoils the page
+  seven ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
+- `verify:behave`: playing, dragging the years, filters, sliders, dialog, touch. `verify:keys`: the keyboard, names, roles, states.
+  The numbers expected there are written out by hand: work them out, never copy them from the page.
+
+## Rules for changes
+- `docs/SOURCES.md` decides what may be said. A new claim is added there first, with its source and what it does not say.
+- GOSI and the private sector are two counts by two definitions: never added, subtracted, joined, or called by each other's name.
+- The registers are counts at the end of each quarter; the survey's rates are yearly averages, and their "2026" is the last four quarters. A line never
+  crosses a change of estimate or questionnaire: the Kingdom 2021 and 2025, the regions 2021, 2023 and 2025; and, once its data are added,
+  2027-Q1 in social insurance, the civil service and the two together (health staff move from one register to the other). Compare the same quarter with the same quarter.
+- What does not flatter stays on the page: the fall in men, participation, the private sector's Saudi share, the rate of labour cases.
+- A rank is shown only where it does not turn on counts the source contradicts (`unranked()` in `boards/ranks.js`).
+- National decisions beside local numbers: never a cause.
+- An event on board 4 was opened at its public source; its wording (`text` in `sources/labour-events.json`) may be narrower than the register's,
+  never wider. `also` = later rows of the same matter, not counted: they open under their event (`evidence.js`). Governorate tags are read from the words shown, never typed.
+- The register (`C:/dev/rasd-albaha`) and `C:/dev/ten-years-five-boards` are read, never written.
+- Board 5's arithmetic lives in `core/stats.js` (`goals`), so that it can be tested without a page; `weight.js` only draws it.
+- A board fills its words before it draws its charts: a chart takes the size the words leave (`box()`).
+- Two views: the laptop stage (1560x900, scaled) and the phone column. The query is written twice, in `fit-stage.js` and
+  `styles/phone.css`. Scripts ask `narrow()`. `media.css` and `fit-stage.css` stay last.
+- Scripts are bundled to classic IIFE, never `type="module"` (Google Sites embed). No CDN, no request outside the file.
+- A new character: the build says so; rerun `tools/fonts/subset.py` (it reads the tag `v1-single-file` of the first dashboard beside this repository).
+- Western digits; a percentage in a sentence goes through `bd()` or `ltr()`. The ministry logo is never edited or recoloured.
+- The `og:` tags in `src/index.html` carry the address the page is expected to have; change them if the repository gets another name.
+- Playwright's WebKit on Windows lifts a word whose tanween ends a line, in every font. Judge tanween on a real iPhone.

@@ -1,0 +1,27 @@
+/* 1, the private sector's own count: the fourth view of board 1 */
+#b0 .pv,#b0.p>*{display:none}
+#b0.p>.card.pv{display:flex}
+#b0.p>.side.pv{display:grid}
+.two{flex:1;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:.6rem;min-height:0;margin-block:.5rem}
+.ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:.5rem 2.4rem;padding-block-start:.6rem;border-block-start:1px solid var(--rule)}
+.ct>:not(.vs){grid-column:1/-1}
+.ct h3{font-size:1.45rem;font-weight:800;line-height:1.3}
+.ct .tot{display:flex;flex-wrap:wrap;gap:.1rem 1.9rem}
+.ct .tot>div{display:flex;align-items:baseline;gap:.5rem}
+.ct .tot b{font-size:2.1rem;font-weight:800;line-height:1.2}
+.sb{display:flex;height:2.6rem;gap:2px}
+.sb i{border-radius:2px;background:var(--b60)}
+.sb .f{background:var(--or)}
+.sb .m{background:var(--t40)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;line-height:1.35}
+.vs b{font-size:2.1rem;font-weight:800;grid-row:1/3;grid-column:2;align-self:center}
+.vs small{font-size:var(--s);color:var(--mut)}
+.me .vs:nth-of-type(3) b,.me h3{color:var(--or)}
+.pt{display:grid;grid-template-columns:7.4rem repeat(3,minmax(0,1fr));gap:.1rem .3rem;align-items:baseline;margin-block-start:.35rem}
+.pt .hd{font-size:var(--s);color:var(--mut);text-align:center}
+.pt .lb{font-size:var(--s);color:var(--mut)}
+.pt .v{text-align:center;padding-block:.6rem;border-block-start:1px solid var(--rule);font-weight:600}
+.pt .v.o{font-weight:800;font-size:1.3rem}
+.es{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-content:center}
+.es b{display:block;width:fit-content;font-size:2.6rem;font-weight:800;line-height:1.2}
+.es span{font-size:var(--s);color:var(--mut)}

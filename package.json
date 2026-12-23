@@ -1,0 +1,27 @@
+{
+  "name": "albaha-labour-five-boards",
+  "private": true,
+  "version": "1.0.0",
+  "description": "قطاع العمل بمنطقة الباحة: عشر سنوات في خمس لوحات تفاعلية، 2016–2026",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "data": "node tools/data/build-data.mjs",
+    "build": "node tools/build.mjs",
+    "dev": "node tools/dev.mjs",
+    "og": "node tools/og.mjs",
+    "check:copy": "node tools/verify/check-copy.mjs",
+    "verify:sim": "node tools/verify/simulator.mjs && node tools/verify/simulator.mjs --self-test",
+    "verify:layout": "node tools/verify/layout.mjs",
+    "verify:phone": "node tools/verify/layout.mjs --part phone",
+    "verify:behave": "node tools/verify/behave.mjs",
+    "verify:keys": "node tools/verify/keyboard.mjs",
+    "test": "npm run build && node tools/verify/all.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

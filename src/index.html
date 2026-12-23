@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- hrsd-lane: screen -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F3144">
+<title>قطاع العمل بالباحة: عشر سنوات في خمس لوحات</title>
+<meta name="description" content="لوحة تفاعلية لقطاع العمل بمنطقة الباحة من 2016 إلى 2026">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="قطاع العمل بالباحة: عشر سنوات في خمس لوحات">
+<meta property="og:description" content="لوحة تفاعلية لقطاع العمل بمنطقة الباحة من 2016 إلى 2026">
+<meta property="og:url" content="https://ahmad44ahmad.github.io/albaha-labour-five-boards/">
+<meta property="og:image" content="https://ahmad44ahmad.github.io/albaha-labour-five-boards/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="قطاع العمل بالباحة: عشر سنوات في خمس لوحات">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/boards/1-race.css">
+<link rel="stylesheet" href="styles/boards/1-private.css">
+<link rel="stylesheet" href="styles/boards/2-gap.css">
+<link rel="stylesheet" href="styles/boards/3-ranks.css">
+<link rel="stylesheet" href="styles/boards/4-field.css">
+<link rel="stylesheet" href="styles/boards/5-weight.css">
+<link rel="stylesheet" href="styles/evidence.css">
+<link rel="stylesheet" href="styles/phone.css">
+<link rel="stylesheet" href="styles/media.css">
+<link rel="stylesheet" href="styles/fit-stage.css">
+</head>
+<body data-b="0">
+<div class="top">
+ <div class="logo" role="img" aria-label="وزارة الموارد البشرية والتنمية الاجتماعية"><!-- build:include assets/logo.svg --></div>
+ <nav aria-label="اللوحات"></nav>
+</div>
+<div class="head"><div><h1></h1><p></p></div><div class="kpi" aria-live="polite"></div></div>
+<div class="ctl">
+ <div class="seg lens" data-on="0" role="group" aria-label="السجل"></div>
+ <div class="seg sex" data-on="1" role="group" aria-label="الفئة"></div>
+ <button class="act" id="play" data-on="0 2 3">تشغيل السنوات</button>
+ <div class="seg yrs" data-on="0 2 3" role="group" aria-label="السنوات"></div>
+ <select id="topic" data-on="3" aria-label="نوع العمل"></select>
+ <div class="seg kind" data-on="3" role="group" aria-label="الأحداث المعروضة"></div>
+ <button class="act" id="list" data-on="3"></button>
+ <div class="seg jobs" data-on="4" role="group" aria-label="أين يعمل السعوديون المضافون"></div>
+ <button class="clr" id="clear" data-on="3 4" hidden>مسح الاختيار</button>
+</div>
+<main class="stage">
+ <section class="board" id="b0">
+  <div class="card"><div class="hh"><h2 id="rh"></h2><ul class="key"><li><i class="l" style="--k:var(--or)"></i>الباحة</li><li><i class="l" style="--k:#FFF"></i>المملكة</li><li><i class="l" style="--k:var(--b60)"></i>بقية المناطق</li></ul></div><div class="draw"><svg id="race" role="group" aria-label="حصة النساء في 13 منطقة، ربعاً بعد ربع"></svg></div></div>
+  <div class="side">
+   <div class="card"><h2>المحطات</h2><div class="sta" id="sta"></div></div>
+   <div class="card grow"><div class="hh"><h2>العدد وراء الحصة</h2><ul class="key"><li><i class="l" style="--k:var(--or)"></i>سعوديات</li><li><i class="l" style="--k:var(--t40)"></i>سعوديون</li></ul></div><div class="draw"><svg id="mw" role="group" aria-label="عدد السعوديات والسعوديين"></svg></div><p class="note" id="mn"></p></div>
+   <p class="card say" id="say"></p>
+  </div>
+  <div class="card pv"><div class="hh"><h2>عدّان لعاملي المنطقة، لا يُجمعان ولا يُطرح أحدهما من الآخر</h2><ul class="key"><li><i style="--k:var(--or)"></i>سعوديات</li><li><i style="--k:var(--t40)"></i>سعوديون</li><li><i style="--k:var(--b60)"></i>غير السعوديين</li></ul></div><div class="two" id="two"></div><p class="note" id="tn"></p></div>
+  <div class="side pv">
+   <div class="card"><h2>القطاع الخاص منذ نهاية 2024</h2><div class="pt" id="pt"></div></div>
+   <div class="card grow"><h2>أين يعملون: منشآت المنطقة في 2024</h2><div class="es" id="es"></div><p class="note" id="en"></p></div>
+   <p class="card say" id="nx"></p>
+  </div>
+ </section>
+ <section class="board" id="b1">
+  <div class="card"><div class="hh"><h2 id="gh"></h2><ul class="key"><li><i class="d" style="--k:var(--or)"></i>الباحة</li><li><i class="d" style="--k:var(--navy)"></i>المملكة</li><li><i class="d s" style="--k:var(--or)"></i>كل ربع في الباحة</li><li><i class="d o"></i>آخر ربعين</li></ul></div><div class="draw"><svg id="gap" role="group" aria-label="معدل البطالة في الباحة والمملكة، متوسط كل سنة"></svg></div></div>
+  <div class="side">
+   <div class="card grow"><div class="hh"><h2>الفارق عن المملكة بالنقاط</h2><p class="note">فوق الخط: بطالة أعلى من المملكة</p></div><div class="draw"><svg id="diff" role="group" aria-label="الفارق عن المملكة بالنقاط، سنة بعد سنة"></svg></div></div>
+   <div class="card"><h2>اقرأها مع المشاركة</h2><div class="pr" id="pr"></div><div class="pr ep" id="ep"></div><p class="note" id="pn"></p></div>
+  </div>
+ </section>
+ <section class="board" id="b2">
+  <div class="card"><div class="hh"><h2 id="ih"></h2><ul class="key"><li><i class="d" style="--k:var(--or)"></i>الباحة</li><li><i class="d" style="--k:var(--b40)"></i>بقية المناطق</li><li><i class="t" style="--k:var(--navy)"></i>المملكة</li><li>كلما اتجهت النقطة يساراً كان أفضل</li></ul></div><div class="ind" id="ind"></div></div>
+  <div class="side">
+   <div class="card grow"><h2 id="lh"></h2><div class="lad" id="lad"></div></div>
+   <div class="card"><h2 id="ph"></h2><div class="pay" id="pay"></div><p class="note" id="pp"></p></div>
+  </div>
+ </section>
+ <section class="board" id="b3">
+  <div class="card"><div class="draw"><svg id="field" role="group" aria-label="أحداث العمل في المنطقة بحسب نوعها وتاريخها"></svg></div><div class="ctx" id="ctx"></div></div>
+  <div class="side">
+   <div class="card"><h2>من أرقام الميدان</h2><ul class="fig" id="fig"></ul></div>
+   <div class="card grow"><h2>قرارات وطنية في العقد نفسه</h2><p class="note">أرقامها على الخط الأعلى. التزامن لا يعني السببية.</p><ol class="nat" id="nat"></ol></div>
+  </div>
+ </section>
+ <section class="board" id="b4">
+  <div class="card big">
+   <div class="sl"><label for="aw"><span>لو اشتركت سعوديات أخريات</span><output id="awo" for="aw"></output></label><input type="range" id="aw" min="0" max="3300" step="1"></div>
+   <div class="sl m"><label for="am"><span>لو اشترك سعوديون آخرون من الرجال</span><output id="amo" for="am"></output></label><input type="range" id="am" min="0" max="2194" step="1"></div>
+   <h2>حصة النساء من السعوديين المشتركين في التأمينات، والمناطق الأخرى على حالها</h2>
+   <div class="cl" id="cl"></div>
+  </div>
+  <div class="side">
+   <div class="card"><h2 id="wh"></h2><div class="sq" id="sq" role="img"></div><p class="note" id="wn"></p></div>
+   <div class="card grow"><h2>الأهداف القريبة</h2><p class="note">اضغط هدفاً ليضبط المؤشرين. والعدد المطلوب يتغير مع المؤشر الآخر.</p><div class="goal" id="goal"></div></div>
+  </div>
+ </section>
+</main>
+<div class="foot"></div>
+<div id="tip" role="status"></div>
+<dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button id="dx">إغلاق</button></header><ol id="dl"></ol></dialog>
+<script id="data" type="application/json" data-src="data/labour.json"></script>
+<script data-src="scripts/fit-stage.js"></script>
+<script data-src="scripts/main.js"></script>
+</body>
+</html>

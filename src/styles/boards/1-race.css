@@ -1,0 +1,10 @@
+/* 1 */
+body[data-b="0"] #b0{display:grid;grid-template-columns:minmax(0,60fr) minmax(0,40fr)}
+#b0 .side{grid-template-rows:auto minmax(0,1fr) auto}
+.sta{display:grid;grid-template-columns:7.4rem repeat(5,minmax(0,1fr));gap:.1rem .3rem;align-items:baseline;margin-block-start:.35rem}
+.sta .hd{font-size:var(--s);color:var(--mut);text-align:center;white-space:nowrap}
+.sta .lb{font-size:var(--s);color:var(--mut)}
+.sta .v{text-align:center;padding-block:.16rem;border-block-start:1px solid var(--rule);font-weight:600}
+.sta .v.o{color:var(--or);font-weight:800;font-size:1.15rem}
+.say{display:block;line-height:1.65;border-inline-start:6px solid var(--or);font-size:.95rem}
+.say b{color:#FFF}

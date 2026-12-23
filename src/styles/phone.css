@@ -1,0 +1,147 @@
+/* the phone view: a scrolling column. The same query is in scripts/fit-stage.js, which decides it for the scripts */
+@media screen and (max-width:559px),screen and (orientation:portrait),screen and (max-height:500px) and (pointer:coarse){
+ :root{font-size:100%;--s:.875rem;--tabs:3.25rem;--pad:max(1rem,(100% - 40rem)/2)}
+ html,body{height:auto}
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ html:has(dialog[open]){overflow:hidden}
+ body{display:block;overflow:visible;min-height:100vh;min-height:100svh}
+ button:active,.hit:active{opacity:.6}
+
+ /* the logo scrolls away, the five tabs stay */
+ .top{display:block;position:sticky;top:-3.75rem;z-index:5;padding:0}
+ .top .logo{height:3.75rem;padding:.75rem var(--pad) 0}
+ .top .logo svg{height:2.6rem}
+ nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0;padding:0 max(.375rem,(100% - 40rem)/2)}
+ nav button{display:grid;place-content:center;text-align:center;height:var(--tabs);padding:0;border-radius:0;font-size:.8125rem;line-height:1.3;border-block-end:3px solid transparent}
+ nav button:hover{background:none}
+ nav button[aria-current=true]{background:none;color:#FFF;border-color:var(--or)}
+
+ .head{display:block;padding:1rem var(--pad) .75rem}
+ h1{font-size:1.5rem;line-height:1.4}
+ h2{font-size:1.0625rem}
+ .head p{margin-block-start:.4rem;font-size:.9375rem;line-height:1.6}
+ .kpi{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem;margin-block-start:.9rem}
+ .kpi>*{background:var(--card);border-radius:8px;padding:.5rem .55rem .55rem;border-block-end:3px solid transparent;text-align:start}
+ body[data-b="1"] .kpi>*,body[data-b="4"] .kpi>*{background:var(--soft)}
+ .kpi>.o{border-color:var(--or)}
+ .kpi .o span::before{display:none}
+ .kpi b{font-size:1.5rem;line-height:1.25}
+ .kpi span{display:block;font-size:.8125rem;line-height:1.35;white-space:normal}
+
+ /* the filters; the years are in the dock */
+ .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;gap:.5rem;padding:0 var(--pad) .75rem}
+ .ctl .lens,.ctl .sex,.ctl .kind,.ctl .jobs{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:auto}
+ .ctl .clr{grid-column:1/-1;min-height:2.75rem;justify-self:start}
+ body[data-b="2"] .ctl{padding-block-end:0}
+ .ctl .seg button{min-height:2.75rem;padding:.3rem .5rem;text-align:center;line-height:1.3}
+ .ctl select{height:2.75rem;font-size:1rem;width:100%;color:var(--ink);-webkit-appearance:none;appearance:none;padding-inline:.85rem 2.2rem;background:linear-gradient(45deg,transparent 50%,currentColor 51%) 1rem 55%/.4rem .4rem no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 51%) 1.4rem 55%/.4rem .4rem no-repeat,var(--ctl)}
+ .ctl .act{height:2.75rem;font-size:.9375rem}
+
+ .stage{padding:0 var(--pad)}
+ .board{height:auto;gap:.75rem}
+ /* !important: the boards' own columns are set by id */
+ body[data-b] .board,.board .rt,.board .side,.board .low{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}
+ .board .rt,.board .side,.board .low{display:grid;gap:.75rem!important}
+ .card{padding:.9rem .85rem}
+ .card>.draw+.note,.card>.note:has(+.draw){order:9;margin-block-start:.6rem}
+ .foot{padding:1rem var(--pad) 1.25rem;line-height:1.7}
+
+ .grow,.side>.card{flex:none}
+
+ /* board 1 */
+ #b0 .card>.draw:has(#race){flex:none;height:27rem;margin-block-start:.4rem}
+ #b0 .draw:has(#mw){flex:none;height:14rem;margin-block-start:.5rem}
+ .sta{grid-template-columns:4.6rem repeat(5,minmax(0,1fr));gap:.1rem .15rem}
+ .sta .hd{white-space:normal;line-height:1.3;font-size:.75rem}
+ .sta .lb{font-size:.8125rem;line-height:1.3}
+ .sta .v{font-size:.875rem}
+ .sta .v.o{font-size:.9375rem}
+ .say{font-size:.9375rem;line-height:1.75}
+
+ .two{grid-template-rows:none;gap:1.4rem}
+ .ct{grid-template-columns:minmax(0,1fr)}
+ .ct h3{font-size:1.2rem}
+ .es{grid-template-columns:minmax(0,1fr);gap:.4rem}
+ .pt{grid-template-columns:5.4rem repeat(3,minmax(0,1fr))}
+
+ /* board 2 */
+ #b1 .draw:has(#gap){flex:none;height:26rem;margin-block-start:.4rem}
+ #b1 .draw:has(#diff){flex:none;height:14rem;margin-block-start:.4rem}
+ .pr{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
+ .pr.ep{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1.5fr))}
+
+ /* board 3: an indicator is two rows, its name with the rank, then its dots */
+ .ind{display:block}
+ .ind .gr.nx{margin-block-start:1rem}
+ .ind .r{grid-template-columns:minmax(0,1fr) auto auto;gap:.2rem .8rem;padding-block:.35rem .55rem}
+ .ind .nm{min-height:2.75rem}
+ .ind .tk{grid-column:1/-1;grid-row:2;margin-block-start:.1rem}
+ .lad{display:block}
+ .lad .l{grid-template-columns:1.5rem 7.2rem minmax(0,1fr) 3.5rem;min-height:1.75rem}
+ .pay{height:7rem}
+ .pay .mid>span{display:none}
+
+ /* board 4 */
+ #b3 .draw{flex:none;height:47rem}
+ .ctx{grid-template-columns:minmax(0,1fr);gap:.7rem;line-height:1.6}
+ .gov button{min-height:2.25rem;padding-inline:.8rem}
+ .fig button{min-height:3rem}
+ .nat{display:block}
+ .nat button{min-height:2.75rem;align-items:center}
+
+ /* board 5 */
+ .cl{flex:none;height:25rem}
+ .cl .l{grid-template-columns:1.5rem 7rem minmax(0,1fr) 3.4rem;gap:.5rem}
+ .sl{padding-block:.3rem}
+ .sl input{height:2.75rem;touch-action:pan-y}
+ .sq{grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
+ /* board 5's lead grows by a line with the first move of a slider: its place is kept, so the slider stays under the finger */
+ body[data-b="4"] .head p{min-height:4.8em}
+ @media (min-width:560px){body[data-b="4"] .head p{min-height:3.2em}}
+ .goal{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .goal button,.goal .w{grid-template-columns:4.6rem minmax(0,1fr);column-gap:.8rem;align-content:center;padding-block:.7rem}
+ .goal button b{grid-row:1/3;align-self:center}
+ .goal button .h{grid-row:1}
+ .goal button i{grid-column:1/-1}
+
+ /* a chevron, drawn */
+ .next::after{content:"";flex:none;width:.45rem;height:.45rem;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);opacity:.55;margin-inline-end:.25rem}
+
+ /* the next board */
+ .next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:calc(100% - 2*var(--pad));margin:1.25rem var(--pad) 0;padding:.9rem 1.1rem;border-radius:8px;background:var(--navy);color:#FFF}
+ body[data-b="0"] .next{background:var(--navy3)}
+ .next span{font-size:var(--s);color:var(--b20);grid-column:1}
+ .next b{font-size:1.0625rem;grid-column:1}
+ .next::after{grid-column:2;grid-row:1/3;border-color:var(--or);opacity:1;width:.65rem;height:.65rem}
+
+ /* the dock: the years under the thumb */
+ .dock{position:sticky;bottom:0;z-index:4;background:var(--navy);color:#FFF;padding:.4rem max(.6rem,(100% - 40rem)/2) calc(.4rem + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--navy3),0 -6px 18px rgba(15,49,68,.25)}
+ .dock[hidden]{display:none}
+ .dock .time{display:flex;align-items:center;gap:.6rem}
+ .dock .act{flex:none;position:relative;width:2.75rem;height:2.75rem;padding:0;border-radius:50%;font-size:0}
+ .dock .act::before{content:"";position:absolute;inset:0;margin:auto;width:1rem;height:1.1rem;background:var(--navy);clip-path:polygon(12% 0,100% 50%,12% 100%)}
+ .dock .act.run::before{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+ .dock .yrs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:none;box-shadow:none;max-width:none;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+ .dock .yrs button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.15rem;height:3.1rem;padding:0 0 .15rem;border-radius:0;font-size:.75rem;line-height:1.3;color:var(--b20);touch-action:pan-y}
+ .dock .yrs button:hover{background:none}
+ .dock .yrs button::before{content:"";width:calc(100% - 4px);height:calc(3px + var(--h,0)*1.45rem);border-radius:2px 2px 0 0;background:var(--b60);transition:height .25s}
+ .dock .yrs button[aria-pressed=true]{background:none;color:#FFF;font-weight:600}
+ .dock .yrs button[aria-pressed=true]::before{background:var(--t40)}
+ .dock .yrs:not(.all) button[aria-pressed=true]{background:var(--teal)}
+ .dock .yrs:not(.all) button[aria-pressed=true]::before{background:#FFF}
+
+ #tip{max-width:min(20rem,calc(100vw - 16px))}
+
+ /* the events open as a sheet from the bottom */
+ dialog{width:100%;max-width:40rem;height:auto;max-height:88vh;max-height:88dvh;margin:auto auto 0;inset:auto 0 0;border-radius:16px 16px 0 0;overscroll-behavior:contain}
+ dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+ dialog h2:focus{outline:0}
+ dialog header{padding:.8rem 1rem;align-items:center;z-index:1}
+ dialog header button{flex:none;min-height:2.5rem;padding:.3rem 1rem}
+ dialog li{padding:.9rem 1rem}
+ dialog ol{padding-block-end:env(safe-area-inset-bottom)}
+}
+/* a phone on its side has no height to spare for the tabs */
+@media screen and (max-height:500px) and (pointer:coarse){:root{--tabs:0rem}.top{position:static}nav button{height:3.25rem}}
+@keyframes sheet{from{transform:translateY(40%);opacity:0}}
+@media print{.dock,.next{display:none!important}}
