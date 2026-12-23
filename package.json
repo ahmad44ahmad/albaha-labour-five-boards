@@ -15,7 +15,7 @@
     "check:copy": "node tools/verify/check-copy.mjs",
     "verify:sim": "node tools/verify/simulator.mjs && node tools/verify/simulator.mjs --self-test",
     "verify:layout": "node tools/verify/layout.mjs",
-    "verify:phone": "node tools/verify/layout.mjs --part phone",
+    "verify:phone": "node tools/verify/layout.mjs --part phone && node tools/verify/phone.mjs",
     "verify:behave": "node tools/verify/behave.mjs",
     "verify:keys": "node tools/verify/keyboard.mjs",
     "test": "npm run build && node tools/verify/all.mjs"

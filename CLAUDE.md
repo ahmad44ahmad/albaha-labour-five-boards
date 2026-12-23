@@ -20,6 +20,8 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - `verify:layout` / `verify:phone`: every state of every board, by its address and by its tab: labels or dots on one another, text outside its card, a chart
   drawn for another size than it is shown at, a percent sign on the wrong side, sideways scroll, words under 12 px, a face that is not loaded; board 4's sheet of events and every tooltip too. `--self-test` spoils the page
   seven ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
+- `verify:phone` also runs `phone.mjs`: on a phone the chart that plays is brought between the tabs and the dock before its years go on, and the first
+  visit's opening waits for it; both engines' touch, with and without `scrollend`, and what the page showed at each step.
 - `verify:behave`: playing, dragging the years, filters, sliders, dialog, touch. `verify:keys`: the keyboard, names, roles, states.
   The numbers expected there are written out by hand: work them out, never copy them from the page.
 
@@ -39,6 +41,8 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - A board fills its words before it draws its charts: a chart takes the size the words leave (`box()`).
 - Two views: the laptop stage (1560x900, scaled) and the phone column. The query is written twice, in `fit-stage.js` and
   `styles/phone.css`. Scripts ask `narrow()`. `media.css` and `fit-stage.css` stay last.
+- On the phone `#play` first draws its first step, then brings the chart into the band between the tabs and the dock, then lets the years go on
+  (`core/frame.js`, the same file in both dashboards: change both). The opening waits until 70% of the chart has come to rest there, and never scrolls by itself.
 - Scripts are bundled to classic IIFE, never `type="module"` (Google Sites embed). No CDN, no request outside the file.
 - A new character: the build says so; rerun `tools/fonts/subset.py` (it reads the tag `v1-single-file` of the first dashboard beside this repository).
 - Western digits; a percentage in a sentence goes through `bd()` or `ltr()`. The ministry logo is never edited or recoloured.
