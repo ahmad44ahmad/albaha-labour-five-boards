@@ -42,6 +42,8 @@ export function weight() {
     b.textContent = n; tx.innerHTML = t; hx.innerHTML = h; g.b.setAttribute('aria-label', `${h}: ${n} ${t}${d ? '، تحقق' : ''}`.replace(/<[^>]+>/g, ''));
     g.b.classList.toggle('ok', d); i.firstChild.style.width = (d ? 100 : Math.min(99, 100 * g.part(st))) + '%'; });
 }
-/* what the sliders did, in words; empty while both stand at zero */
+/* what the sliders did, in words; empty while both stand at zero. Fewer women than FEW are not asked for: the goal of 870 rounds its two halves, and
+   would ask for one */
+const FEW = 10;
 export const result = () => { if (!st.aw && !st.am) return ''; const s = X.sim(st.aw, st.am, st.jobs), was = X.sim(0, 0), more = X.keep(st.am) - st.aw;
-  return `النتيجة: المرتبة ${ORD[place(s)]}${place(s) === place(was) ? ' كما هي' : ` بدل ${ORD[place(was)]}`} في ${LADDER[st.by].at}، والسعوديون المشتركون أكثر بنسبة ${ltr(p1(100 * (s.n / was.n - 1)))}، وحصتهم${saudis() ? '' : ' من المشتركين'} ${ltr(p1(s.saudi))}.` + (more > 0 && s.share(BA) < was.share(BA) ? ` ولحفظ حصة النساء الحالية تلزم معهم ${ltr(nf(more))} من السعوديات.` : ''); };
+  return `النتيجة: المرتبة ${ORD[place(s)]}${place(s) === place(was) ? ' كما هي' : ` بدل ${ORD[place(was)]}`} في ${LADDER[st.by].at}، والسعوديون المشتركون أكثر بنسبة ${ltr(p1(100 * (s.n / was.n - 1)))}، وحصتهم${saudis() ? '' : ' من المشتركين'} ${ltr(p1(s.saudi))}.` + (more >= FEW && s.share(BA) < was.share(BA) ? ` ولحفظ حصة النساء الحالية تلزم معهم ${ltr(nf(more))} من السعوديات.` : ''); };
