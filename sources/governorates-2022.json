@@ -1,0 +1,18 @@
+{
+ "note": "Population of Al-Baha's ten governorates in the 2022 census, from the General Authority for Statistics' file «Population by nationality and region» on the open data platform. The file has no totals: each figure is the sum of the governorate's rows (city, sex, nationality). It is in English: the Arabic names were matched by hand. tools/data/build-data.mjs stops unless the ten add up to the region's population in the series.",
+ "year": 2022,
+ "read": "2026-12-25",
+ "url": "https://open.data.gov.sa/en/datasets/view/d077477f-f118-4baa-bb7c-7ff205085f5d",
+ "rows": [
+  {"n": "الباحة", "en": "Al Bahah", "pop": 90515},
+  {"n": "بلجرشي", "en": "Biljurashi", "pop": 51787},
+  {"n": "المخواة", "en": "Al Mukhwah", "pop": 48333},
+  {"n": "العقيق", "en": "Al Aqiq", "pop": 37608},
+  {"n": "قلوة", "en": "Qilwah", "pop": 31197},
+  {"n": "المندق", "en": "Al Mandaq", "pop": 20010},
+  {"n": "القرى", "en": "Al Qara", "pop": 19586},
+  {"n": "بني حسن", "en": "Bani Hasan", "pop": 15496},
+  {"n": "غامد الزناد", "en": "Farat Ghamid Az Zinad", "pop": 12506},
+  {"n": "الحجرة", "en": "Al Hajrah", "pop": 12136}
+ ]
+}

@@ -2,7 +2,7 @@
 // (not src/scripts/core/stats.js), then looked for in the copy. Also: the page's module against the same numbers, and the
 // events' figures against their own wording. Usage: node tools/verify/check-copy.mjs
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -63,6 +63,15 @@ ok([D.priv.n, D.priv.s, D.priv.nk, D.priv.sk, D.priv.was.n, D.priv.was.s].join()
 ok([D.est.n, D.est.sme].join() === '26568,11000' && num('REF-EST', '2024') === 26568 && num('REF-EST-SME', '2024') === 11000, 'establishments'); has(plain(PRIV.est), en(num('REF-EST', '2024', KSA)), en(num('REF-EST-SME', '2024', KSA)));
 ok(num('LAB-GOSI', P2) === D.all[11] && num('LAB-GOSI', P2, KSA) === D.all.reduce((a, b) => a + b, 0), 'the social insurance total is the same in both sources');
 
+/* the figures the data hold for the coming boards: each against its row, and its row against the wording it came with */
+{ const t = row('CIV-TERM', P2), [early, teach, move, other] = t['التعريف المعتمد'].match(/\d+/g).map(Number), d = D.term; ok([t['قيمة الباحة'], t[KSA], early, teach, move, other].join() === '558,23207,398,390,115,45' && early + move + other === 558 && teach < early, 'government terminations: the reasons make the total');
+  ok([d.n, d.nk, d.early, d.teach, d.move, d.other].join() === '558,23207,398,390,115,45' && d.q === P2, 'the page holds the terminations of its row');
+  const per = k => r(100 * num('EMP-SS', '2024', k) / num('SOC-SS', '2022', k)); has(row('EMP-SS', '2024')['التعريف المعتمد'], `${per()} لكل 100 مستفيد أساسي مقابل ${per(KSA)} وطنياً`); ok(per() === '17.6' && per(KSA) === '18.0', `empowered for each 100 beneficiaries: ${per()} and ${per(KSA)}`);
+  ok([D.ss.y, D.ss.n, D.ss.nk, D.ss.by, D.ss.base, D.ss.basek].join() === [2024, num('EMP-SS', '2024'), num('EMP-SS', '2024', KSA), 2022, num('SOC-SS', '2022'), num('SOC-SS', '2022', KSA)].join(), 'the page holds the beneficiaries of two rows, each with its year');
+  const up = k => num('REF-EST', '2024', k) / num('REF-EST', '2023', k) - 1; ok([D.est.was.y, D.est.was.n, D.est.was.nk].join() === [2023, num('REF-EST', '2023'), num('REF-EST', '2023', KSA)].join() && D.est.n - D.est.was.n === 801 && r(100 * up()) === '3.1' && r(100 * up(KSA)) === '12.3', 'establishments: 801 more than in 2023, +3.1%, the Kingdom +12.3%');
+  const T = json('sources/governorates-2022.json'), total = T.rows.reduce((a, x) => a + x.pop, 0); ok(T.rows.length === 10 && new Set(T.rows.map(x => x.n)).size === 10 && total === num('REF-POP', '2022') && total === 339174, `ten governorates make the region: ${total}`);
+  ok(D.pop.y === 2022 && D.pop.n === total && D.pop.nk === num('REF-POP', '2022', KSA) && D.pop.g.flat().join() === T.rows.flatMap(x => [x.n, x.pop]).join(), 'the page holds the census of its file'); ok(D.ev.every(e => (e.v || []).every(g => T.rows.some(x => x.n === g))), 'every governorate an event names is one of the ten'); }
+
 // what the cards of board 1 say in words
 const reg = { g: G, c: V, t: (s, q, p) => G(s, q, p) + V(s, q, p) }, women = (k, p) => 100 * reg[k](F, Q1, p) / reg[k](A, Q1, p), held = k => 100 * reg[k](F, Q1) / (reg[k](F, Q1) + reg[k](M, Q0));
 ok(Object.keys(reg).map(k => [r(held(k), 0), held(k) < women(k, 0), 1 + IDS.filter(i => i !== BAHA && women(k, i) > held(k)).length].join()).join(' ') === '36,true,12 45,false,9 42,false,10', 'the share had the men stayed as many as in 2017');
@@ -97,6 +106,8 @@ const pay = [...new Set(S.sal.map(x => x['Office ID']))].map(o => { const g = s 
 ok(pay.length === 22 && pay.findIndex(a => a[0] === 19) === 2 && Math.max(...S.sal.map(x => x.Year)) === 2022, 'pay ratio: third of 22 offices, 2022'); const sal = (y, s) => S.sal.find(x => x['Office ID'] === 19 && x.Year === y && x.Nationality === 'سعودي' && x.Sex === s)['Average Salaries'];
 ok(r(100 * sal(2016, F) / sal(2016, M), 0) === '97' && D.pay16 === 97.3, 'pay ratio in 2016');
 const place22 = s => 1 + pay.filter(([o]) => S.sal.find(x => x['Office ID'] === o && x.Year === 2022 && x.Nationality === 'سعودي' && x.Sex === s)['Average Salaries'] > sal(2022, s)).length; ok(place22(F) === 18 && place22(M) === 19, 'pay itself: women 18th, men 19th of 22');
+{ const y = [2016, 2017, 2018, 2019, 2020, 2021, 2022], h = D.payHist, me = D.pay.find(a => a.b); ok(h.y.join() === y.join() && [[h.f, F], [h.m, M]].every(([v, s]) => v.length === y.length && v.every((a, i) => a === Math.round(sal(y[i], s)))), "Al-Baha's pay from 2016 to 2022 is the table's, year by year");
+  ok(h.f.at(-1) === me.f && h.m.at(-1) === me.m && r(100 * h.f[0] / h.m[0]) === String(D.pay16), 'its two ends are the pay card and the ratio of 2016'); }
 
 // board 4: a figure shown for an event stands in the event's own words
 const digits = s => s.replace(/[,+]/g, ''); D.ev.filter(e => e.n).forEach(e => { const n = digits(e.n[0]), t = digits(e.e).replace(/30 ألف/, '30000').replace('ثلاثة أسابيع', ''); ok(/^\d+$/.test(n) ? new RegExp(`(^|\\D)${n}(\\D|$)`).test(t) : false, `event ${e.i}: ${e.n[0]} is not in its text`); });
@@ -125,6 +136,7 @@ let more = 0; while ((sa + more) / both(BAHA) < ks / both(0)) more++; ok(more ==
   n += same('all participants', D.all, IDS.map(p => S.gosi.filter(x => x.Quarter === Q1 && x.Sex === A && ['سعودي', 'غير سعودي'].includes(x.Nationality) && x['Province ID'] === p).reduce((a, x) => a + x.Participants, 0))); n += same('pay', D.pay.flatMap(o => [o.f, o.m]), [...new Set(S.sal.map(x => x['Office ID']))].sort((a, b) => a - b).flatMap(o => [F, M].map(s => Math.round(S.sal.find(x => x['Office ID'] === o && x.Year === 2022 && x.Nationality === 'سعودي' && x.Sex === s)['Average Salaries']))));
   ok(n > 5900 && D.reg.join() === IDS.map(p => S.unemp.find(x => x['Province ID'] === p).Province).join(), `the data hold ${n} cells and the source's regions in its order`);
   const LE = json('sources/labour-events.json'); for (const [k, l] of [['ev', LE.ev], ['nat', LE.national]]) { ok(D[k].length === l.length, `${k}: as many as were chosen`); for (const e of l) { const d = D[k].find(a => a.i === e.id); ok(d && (!e.text || d.e === e.text) && (d.t || '') === (e.t || '') && JSON.stringify(d.n || 0) === JSON.stringify(e.n || 0) && (!e.iso || d.iso === e.iso) && (d.also || []).map(a => a.i).join() === (e.also || []).join(), `event ${e.id}: not as sources/labour-events.json has it (run npm run data)`); } }
+  const sealed = Object.keys(json('sources/seal.json')).sort(), must = [...readdirSync(join(ROOT, 'sources')).filter(f => f !== 'seal.json').map(f => 'sources/' + f), 'src/data/labour.json'].sort(); ok(sealed.join() === must.join(), `the seal covers every source: ${must.filter(f => !sealed.includes(f)).join(', ') || 'a file that is gone'}`);
   for (const [p, h] of Object.entries(json('sources/seal.json'))) ok(createHash('sha256').update(readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n')).digest('hex') === h, `${p} has changed since the data were built: run npm run data`); }
 
 // the page's module against the same source
