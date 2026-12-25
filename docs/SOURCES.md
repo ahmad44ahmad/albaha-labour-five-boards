@@ -63,6 +63,13 @@ no rank in those years, leaves it out of the headline counts and says why. `tool
 quarter in one quarter of a year, and back), so a corrected source clears the mark by itself. Board 1 draws the two lines broken; board 3 draws the
 two dots open and leaves their values out of its scales.
 
+## The date of an event
+
+An event of board 4 that was read from a post on X carries the day of that post in Riyadh time (Ahmad, 2026-12-25). It is the day the thing was announced, and need not
+be the day it took place. A post's id holds its time, so `check-copy.mjs` compares all 72 of them with the page. Two posts went out after midnight, and the register, which
+took their day in UTC, has the day before: event 106 (2/6/2017, 02:11) and event 720 (5/3/2024, 01:30). Both are set right by `iso` in `sources/labour-events.json`; the
+register is not changed.
+
 ## Still open
 
 - Whether the unit counted in social insurance changed at 2023-Q1, from participants to subscribers, is not settled. DataSaudi labels all 38 quarters
