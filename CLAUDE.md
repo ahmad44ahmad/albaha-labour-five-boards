@@ -16,7 +16,7 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - `check:copy`: the figures, ranks, years and conditions of the prose, recomputed from `sources/` with its own arithmetic, not the page's module, and looked
   for in their own sentence; every cell of `labour.json` against its table; `sources/seal.json` (checksums), so a source changed without `npm run data` fails.
   It cannot check a sentence whose source is a news page (the health staff of 2027, the wording of an event): those are read by a person, `docs/SOURCES.md`.
-- `verify:sim`: board 5's goals against a search on the source table; `--self-test` plants four faults (the prototype's bar among them).
+- `verify:sim`: board 5's goals against a search on the source table; `--self-test` plants five faults (the prototype's bar and one in the second ladder among them).
 - `verify:layout` / `verify:phone`: every state of every board, by its address and by its tab: labels or dots on one another, text outside its card, a chart
   drawn for another size than it is shown at, a percent sign on the wrong side, sideways scroll, words under 12 px, a face that is not loaded; board 4's sheet of events and every tooltip too. `--self-test` spoils the page
   nine ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
@@ -45,6 +45,8 @@ npm test               # build, then every check side by side; ENGINES=chromium,
   stands after the close button, at 16 px or more, and on a phone the sheet keeps its height while it shows.
 - The register (`C:/dev/rasd-albaha`) and `C:/dev/ten-years-five-boards` are read, never written.
 - Board 5's arithmetic lives in `core/stats.js` (`goals`), so that it can be tested without a page; `weight.js` only draws it.
+- Board 5 has two ladders (`st.by`): women among Saudis, and Saudis among all participants, never called «نسبة توطين». The five «تجاوز» goals and the reset go back to the
+  first. Changing the ladder moves nothing: the rank's name is short because a longer one wraps the headline, and the line's padding in `.cl .ln` follows the ladder's columns, on the stage and in `phone.css`.
 - A board fills its words before it draws its charts: a chart takes the size the words leave (`box()`).
 - Two views: the laptop stage (1560x900, scaled) and the phone column. The query is written twice, in `fit-stage.js` and
   `styles/phone.css`. Scripts ask `narrow()`. `media.css` and `fit-stage.css` stay last.

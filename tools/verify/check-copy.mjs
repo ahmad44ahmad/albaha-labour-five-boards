@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url)), json = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const S = json('sources/datasaudi-labour-2026-12-23.json'), D = json('src/data/labour.json'), SER = json('sources/series-excerpt.json').rows;
-const { B, LENS, SEX, FT, FIG, PRIV, EPQ, JOBS, CTX, UNRANKED, HELD, MW, VIEW, PART, INDN, NONE, PAID, GOV } = await import(pathToFileURL(join(ROOT, 'src/data/copy.js')).href);
+const { B, LENS, SEX, FT, FIG, PRIV, EPQ, JOBS, LADDER, MEAN, CTX, UNRANKED, HELD, MW, VIEW, PART, INDN, NONE, PAID, GOV } = await import(pathToFileURL(join(ROOT, 'src/data/copy.js')).href);
 const { stats } = await import(pathToFileURL(join(ROOT, 'src/scripts/core/stats.js')).href), X = stats(D);
 let bad = 0, good = 0; const ok = (c, what) => { if (c) good++; else { bad++; console.log('FAIL  ' + what); } };
 const r = (v, k = 1) => (Math.round((v + 1e-9) * 10 ** k) / 10 ** k).toFixed(k), has = (text, ...parts) => parts.forEach(p => ok(text.replace(/<[^>]+>/g, '').includes(p), `"${p}" not in: ${text.slice(0, 90)}`));
@@ -195,9 +195,15 @@ has(B[3].h, '74', '2016', '30 ألف', 'حتى 2028'); has(FT[3], 'فبراير 
 
 // board 5
 const sa = G(A, Q1), ks = G(A, Q1, 0), f0 = G(F, Q1); has(B[4].h, r(ks / sa, 0)); has(FT[4], sa.toLocaleString('en-US'), ks.toLocaleString('en-US')); [JOBS.swap.n, JOBS.swap.ft, JOBS.new.ft].forEach(t => has(t, en(D.all[11])));
-let need = 0; while (place(i => i === BAHA ? 100 * (f0 + need) / (sa + need) : sg(Q1, i)) >= 6) need++; ok(need === 6 && X.above[0].need === 6, 'six more women pass the next region, got ' + need); has(B[4].h, `${r(ks / sa, 0)} وظيفة في المملكة، و${COUNT[need]} مشتركات يكفين لصعود مرتبة`);
+let need = 0; while (place(i => i === BAHA ? 100 * (f0 + need) / (sa + need) : sg(Q1, i)) >= 6) need++; ok(need === 6 && X.above[0].need === 6, 'six more women pass the next region, got ' + need); has(B[4].h, `${r(ks / sa, 0)} في المملكة، و${COUNT[need]} مشتركات يكفين لصعود مرتبة في ${LADDER.w.at}`);
 const both = p => S.gosi.filter(x => x.Quarter === Q1 && x.Sex === A && ['سعودي', 'غير سعودي'].includes(x.Nationality) && (!p || x['Province ID'] === p) && x['Province ID'] <= 13).reduce((a, x) => a + x.Participants, 0);
 let more = 0; while ((sa + more) / both(BAHA) < ks / both(0)) more++; ok(more === X.saudiGoal(), `the Kingdom's share of Saudis needs ${more}, the page says ${X.saudiGoal()}`); ok(G(M, Q0) - G(M, Q1) === X.menGoal, 'men since early 2017');
+/* the second ladder: the Saudis among all participants, today; six more women do not move that place, so the headline names the share its six are of */
+{ const part = p => 100 * G(A, Q1, p) / both(p), now = IDS.map(part), mean = r(part(0)) + '%', above = IDS.filter(p => part(p) > part(BAHA)).sort((a, b) => part(b) - part(a)); ok(place(part) === 5 && [part(BAHA), ...above.map(part)].map(v => r(v)).join() === '20.6,26.4,24.5,23.1,22.1' && mean === '22.6%' && part(BAHA) < part(0), `fifth of 13, and under the Kingdom: ${place(part)}, ${r(part(BAHA))}, ${mean}`);
+  ok(now.every((v, i) => Math.abs(X.sim(0, 0).of(i) - v) < 1e-9) && X.sim(0, 0).place === 5 && X.sim(6, 0).place === 5 && X.sim(6, 0).rank === 5, 'module, the second ladder; six women move the first one only'); has(MEAN(mean), 'متوسط المملكة 22.6%');
+  ok(!/توطين/.test(Object.values(LADDER).map(l => Object.values(l).join()).join() + JOBS.swap.ft + JOBS.new.ft + FT[4]), 'the share of Saudis in social insurance is never called a rate of localisation'); has(FT[4], 'والمشتركون ليسوا عاملي القطاع الخاص وحدهم', 'انظر «القطاع الخاص» في اللوحة الأولى');
+  // the transfer of 2027: of those who move, as board 1 says it, and not as a certainty for all
+  has(FT[4], 'ومن يناير 2027 يزيدون بمن ينتقل من منسوبي وزارة الصحة إلى تجمع الباحة الصحي، دون وظيفة جديدة'); has(PRIV.next, 'في يناير يبدأ انتقال منسوبي وزارة الصحة', 'ومنها تجمع الباحة، ومن يقبل ينتقل', 'فيزيد المشتركون هنا دون وظيفة جديدة'); }
 
 /* the whole of the page's data against its sources, cell by cell; and the seal the data build leaves, for the wording that comes from the register */
 { const SEXES = { f: F, m: M, t: A }, cell = (t, m, sx, q, p) => S[t].find(x => x.Nationality === 'سعودي' && x.Sex === SEXES[sx] && x.Quarter === q && (p === undefined || x['Province ID'] === p))?.[m] ?? null, same = (what, got, want) => { const o = got.flatMap((a, i) => a === want[i] ? [] : [i]); ok(got.length === want.length && !o.length, `${what}: ${o.length} of ${want.length} cells differ from the source, the first at ${o[0]}: ${got[o[0]]}, not ${want[o[0]]}`); return want.length; };

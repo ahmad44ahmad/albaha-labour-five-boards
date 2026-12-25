@@ -46,9 +46,10 @@ export function stats(D) {
     { k: 'gm', g: 1, up: 0, hi: true, f: (i, y) => grow('m', i, y), fmt: times },
   ];
   /* board 5: Al-Baha's social insurance with aw more women and am more men, the other regions as they are. jobs says where the added
-     Saudis work: 'swap' in jobs that exist, so the region's total stays; 'new' in jobs that did not, so the total grows with them */
+     Saudis work: 'swap' in jobs that exist, so the region's total stays; 'new' in jobs that did not, so the total grows with them.
+     Two ladders: share and rank, the women among the Saudis; of and place, the Saudis among all participants */
   const Q = D.aq.length - 1, F0 = n('g', 'f', BA, Q), M0 = n('g', 'm', BA, Q), SA = F0 + M0;
-  const sim = (aw, am, jobs = 'swap') => { const sh = i => i === BA ? 100 * (F0 + aw) / (SA + aw + am) : share('g', i, Q); const all = D.all[BA] + (jobs === 'new' ? aw + am : 0); return { share: sh, rank: rank(sh), saudi: 100 * (SA + aw + am) / all, n: SA + aw + am, all }; };
+  const sim = (aw, am, jobs = 'swap') => { const sh = i => i === BA ? 100 * (F0 + aw) / (SA + aw + am) : share('g', i, Q); const all = D.all[BA] + (jobs === 'new' ? aw + am : 0); const of = i => 100 * (i === BA ? (SA + aw + am) / all : (n('g', 'f', i, Q) + n('g', 'm', i, Q)) / D.all[i]); return { share: sh, rank: rank(sh), of, place: rank(of), saudi: of(BA), n: SA + aw + am, all }; };
   const KN = n('g', 'f', KSA, Q) + n('g', 'm', KSA, Q), KALL = sum(D.all), weight = KN / SA;
   /* the goals. The women needed to pass region i once am more men are counted; nearest region first */
   const need = (i, am = 0) => { const s = share('g', i, Q) / 100; return Math.max(0, Math.floor((s * (SA + am) - F0) / (1 - s)) + 1); };

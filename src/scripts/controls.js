@@ -6,7 +6,7 @@ import { $, $$, el, narrow } from './core/dom.js';
 import { p1, pp, nf, cnt, bd } from './core/format.js';
 import { frame, whenSeen } from './core/frame.js';
 import { open } from './evidence.js';
-import { B, FT, LENS, SEX, VIEW, JOBS, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
+import { B, FT, LENS, SEX, VIEW, JOBS, LADDER, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
 import { race, quarter } from './boards/race.js';
 import { gap, both } from './boards/gap.js';
 import { ranks, rankOf, start, missing, unranked, yname } from './boards/ranks.js';
@@ -30,7 +30,7 @@ const KPI = [
   () => { const y = SEX[st.sex].base, a = both(y), b = both(2026); return [[p1(b.a), 'الباحة، آخر 4 أرباع', 1], [p1(b.k), 'المملكة'], [pp(b.d), 'الفارق'], [pp(a.d), 'الفارق في ' + y]]; },
   () => { const y = st.yr, live = X.IND.filter(d => !start(d, y) && !missing(d, y)), n = f => live.filter(f).length, place = f => n(d => !unranked(d, y) && f(rankOf(d, y))); return [[place(r => r <= 3), 'ضمن الثلاث الأولى', 1], [n(d => d.hi ? d.f(BA, y) > d.f(KSA, y) : d.f(BA, y) < d.f(KSA, y)), 'أفضل من المملكة'], [place(r => r >= 11), 'ضمن الثلاث الأخيرة'], [live.length, 'مؤشرات مقيسة']]; },
   () => { const e = F(); return [[e.length, 'الأحداث'], [e.filter(a => a.n).length, 'تحمل رقماً', 1], [new Set(e.map(a => a.t)).size, 'أنواع العمل'], [new Set(e.map(a => a.y)).size, 'السنوات']]; },
-  () => { const s = X.sim(st.aw, st.am, st.jobs); return [[s.rank, 'المرتبة من 13', 1], [p1(s.share(BA)), 'حصة النساء'], [nf(s.n), 'المشتركون السعوديون'], [p1(s.saudi), 'السعوديون من المشتركين']]; },
+  () => { const s = X.sim(st.aw, st.am, st.jobs); return [[st.by === 's' ? s.place : s.rank, LADDER[st.by].k, 1], [p1(s.share(BA)), 'حصة النساء'], [nf(s.n), 'المشتركون السعوديون'], [p1(s.saudi), 'السعوديون من المشتركين']]; },
 ];
 
 /* The phone view: the play button and the years move into a dock under the thumb, and a last button leads to the next board */
@@ -75,9 +75,9 @@ function render() {
   $$('nav button').forEach((n, i) => n.setAttribute('aria-current', i === b)); $$('[data-on]').forEach(n => n.style.display = n.dataset.on.split(' ').includes(String(b)) ? '' : 'none');
   if (timeless()) ['.yrs', '#play'].forEach(q => { $(q).style.display = 'none'; });
   const press = (q, v) => $$(q + ' button').forEach(n => n.setAttribute('aria-pressed', n.dataset.v === v));
-  press('.lens', st.lens); press('.sex', st.sex); press('.view', st.view); press('.kind', st.k); press('.jobs', st.jobs); $('#topic').value = st.t;
+  press('.lens', st.lens); press('.sex', st.sex); press('.view', st.view); press('.kind', st.k); press('.jobs', st.jobs); press('.by', st.by); $('#topic').value = st.t;
   $('#list').textContent = 'اعرض الأحداث (' + F().length + ')'; $('#list').disabled = !F().length;
-  $('#clear').hidden = b === 3 && (st.run || allYears() && !st.t && st.k === 'all'); $('#clear').disabled = b === 4 && !(st.aw || st.am); $('#clear').textContent = b === 4 ? 'إعادة المؤشرين إلى الصفر' : 'مسح الاختيار';
+  $('#clear').hidden = b === 3 && (st.run || allYears() && !st.t && st.k === 'all'); $('#clear').disabled = b === 4 && !(st.aw || st.am || st.by === 's'); $('#clear').textContent = b === 4 ? 'إعادة السلّم والمؤشرين' : 'مسح الاختيار';
   $('.kpi').replaceChildren(...KPI[b]().map(([n, l, o]) => el('div', o ? 'o' : '', `<b dir="ltr">${n}</b><span>${l}</span>`)));
   if (narrow()) phoneRender();
   // a chart redrawn under the keyboard's focus gives it back to the target in the same place
@@ -163,10 +163,11 @@ export function initControls() {
   seg('.sex', Object.entries(SEX).map(([k, v]) => [k, v.n]), v => set({ sex: v }));
   seg('.view', Object.entries(VIEW).map(([k, v]) => [k, v.n]), v => set({ view: v }));
   seg('.kind', KINDS, v => set({ k: v }));
+  seg('.by', Object.entries(LADDER).map(([k, v]) => [k, v.n]), v => set({ by: v }));
   seg('.jobs', Object.entries(JOBS).map(([k, v]) => [k, v.n]), v => set({ jobs: v }));
   $('#topic').append(...[['', ALL_TOPICS], ...TP.map(t => [t, `${D.topics[t]} (${EV.filter(e => e.t === t).length})`])].map(([v, l]) => new Option(l, v))); $('#topic').onchange = ev => set({ t: ev.target.value });
   $('#list').onclick = () => open(desc(), F());
-  $('#clear').onclick = () => { stop(); grown = false; set(st.b === 4 ? { aw: 0, am: 0 } : { y0: 2016, y1: 2026, t: '', k: 'all' });
+  $('#clear').onclick = () => { stop(); grown = false; set(st.b === 4 ? { aw: 0, am: 0, by: 'w' } : { y0: 2016, y1: 2026, t: '', k: 'all' });
     // the button is gone, or at rest, once pressed: the focus goes to what stands beside it
     $(st.b === 4 ? '#aw' : '#list').focus({ preventScroll: true }); };
   $('#play').onclick = play; dragYears();
