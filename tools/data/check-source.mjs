@@ -12,7 +12,8 @@ const NAME = { unemp: 'unemployment, regions', unempK: 'unemployment, Kingdom', 
 const STEPS = `
 What to do:
 1. Save the answers to the eight queries (key "q" of sources/${FILE}) in a new file beside it, in the same form, named by its day.
-2. Put its name in tools/data/build-data.mjs (twice), tools/verify/check-copy.mjs and tools/verify/simulator.mjs.
+2. Put its name in tools/data/build-data.mjs (twice), tools/verify/check-copy.mjs and tools/verify/simulator.mjs, and in the table of docs/SOURCES.md.
+   Then delete the old file from sources/: git keeps it, and npm test refuses a file there that the seal does not list.
 3. npm run data, then npm test: it names each sentence whose figure is no longer right.
 4. Read the headlines and docs/SOURCES.md against the new figures, then publish.
 5. Close this issue. A later change opens another one, whether this one is closed or not.`;

@@ -57,7 +57,8 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - A board fills its words before it draws its charts: a chart takes the size the words leave (`box()`).
 - Two views: the laptop stage (1560x900, scaled) and the phone column, up to 1023 px wide whatever the pointer. The query is written twice, in `fit-stage.js` and
   `styles/phone.css`. Where a short window would take the stage under 0.8, it takes the window's width instead, up to 0.9, and the page scrolls (`html.tall`). There and
-  in the column a new board starts at its headline (`go()`). Paper always takes the stage: printed from the column, the charts are drawn for it (`matchMedia('print')` in `controls.js`).
+  in the column a new board starts at its headline (`go()`). Paper takes the stage: printed from the column, the charts are drawn for it, but only
+  where the paper is as wide as the stage: in a frame of another page it would be cut (`matchMedia('print')` in `controls.js`).
 - A click after a touch does not say where the finger was: the browser moves it to a target, and Safari's engine calls it a mouse's. Ask `finger()` in `tooltip.js`: it answers
   for the one click that follows the finger, and never for a press that no pointer made.
   On the phone view a touch on board 4's dots opens every event within 22 px of the finger, the nearest first (`touched()` in `field.js`). Scripts ask `narrow()`. `media.css` and `fit-stage.css` stay last.

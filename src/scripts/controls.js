@@ -178,9 +178,13 @@ export function initControls() {
   // the stage's size changes with the frame: redraw the board on screen once a frame; on a phone only the width counts, but for board 1's chart, which a short window makes lower
   const lower = () => { const s = $('#race'), h = s.getBoundingClientRect().height; return narrow() && st.b === 0 && h > 0 && Math.abs(s.viewBox.baseVal.height - h) > 1; };
   let rs = 0, size = ''; const watch = new ResizeObserver(([{ contentRect: r }]) => { const now = narrow() ? 'w' + r.width : r.width + 'x' + r.height; if (now === size && !lower()) return; size = now; cancelAnimationFrame(rs); rs = requestAnimationFrame(() => narrow() === !!dock ? DRAW[st.b]() : render()); });
-  // paper takes the laptop's stage, whatever the window: from the column, the charts are drawn for the stage while it prints, and for the column again after
-  let paper = false; matchMedia('print').addEventListener('change', ev => {
-    if (ev.matches && narrow()) { paper = true; document.documentElement.classList.add('fit'); window.__K = 1; render(); } else if (paper && !ev.matches) { paper = false; dispatchEvent(new Event('resize')); render(); }
+  // paper takes the laptop's stage, whatever the window: from the column, the charts are drawn for the stage while it prints, and for the column again after, with
+  // the reader's place and focus. Only where the paper is as wide as the stage: in a frame of another page, or in a browser that keeps its own paper, it would be cut
+  let back = null, y = 0; addEventListener('beforeprint', () => { y = scrollY; });
+  const place = () => { const a = document.activeElement, s = a.closest('svg[id]'), all = () => [...s.querySelectorAll('[tabindex]')], i = s ? all().indexOf(a) : -1; return () => { (i >= 0 ? all()[i] : a.matches('.next') ? next : a)?.focus({ preventScroll: true }); scrollTo(0, y); }; };
+  matchMedia('print').addEventListener('change', ev => {
+    const root = document.documentElement;
+    if (ev.matches && narrow() && root.clientWidth >= 1560) { back = place(); root.classList.add('fit'); window.__K = 1; render(); } else if (back && !ev.matches) { dispatchEvent(new Event('resize')); render(); back(); back = null; }
   });
   // the first draw waits for the fonts, so every measured label has its final width; #2 .. #5 opens that board
   const asked = () => Math.min(4, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
