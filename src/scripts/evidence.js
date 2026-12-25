@@ -16,9 +16,9 @@ const find = () => {
 };
 
 /* es = the events; each brings the later rows of the same matter (also), or those of them that `later` keeps. The title counts the events, and the later
-   rows apart from them. */
-export const open = (title, es, later = () => true) => {
-  const all = [...es].sort((a, b) => a.iso < b.iso ? -1 : 1).flatMap(e => [e, ...(e.also || []).filter(later)]), extra = all.length - es.length;
+   rows apart from them. The oldest stands first, unless they are given in an order of their own (asGiven) */
+export const open = (title, es, later = () => true, asGiven = false) => {
+  const all = (asGiven ? es : [...es].sort((a, b) => a.iso < b.iso ? -1 : 1)).flatMap(e => [e, ...(e.also || []).filter(later)]), extra = all.length - es.length;
   rows = []; $('#dt').innerHTML = title + (es.length > 1 ? ': ' + cnt(es.length) + (extra ? '، و' + more(extra) : '') : '');
   $('#dl').replaceChildren(...all.map(e => {
     const li = el('li', e.n ? 'm' : ''); li.append(el('p', '', bd(e.e)), el('p', '', day(e.iso) + ' · ' + (D.topics[e.t] || (es.includes(e) ? title : 'متابعة')) + (e.v ? ' · ' + e.v.map(g => `<span class="tag">${g}</span>`).join(' ') : '')));

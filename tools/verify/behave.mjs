@@ -1,6 +1,6 @@
 // What the page does: the opening, the years playing, holding and going on, the filters, the sliders and the goals, the
 // evidence dialog, the mouse, a finger on a phone. The keyboard has its own check, keyboard.mjs. The numbers expected here are written out by hand.
-//   node tools/verify/behave.mjs [--new FILE|URL] [--engines chromium,webkit] [--only address|years|note|opening|ranks|field|search|weight|ladder|pointer|gap|private|drag|slips]
+//   node tools/verify/behave.mjs [--new FILE|URL] [--engines chromium,webkit] [--only address|years|note|opening|ranks|field|near|search|weight|ladder|pointer|gap|private|drag|slips]
 import { ENGINES, launch, counter, calm, context, kpi, opt, lanes, framed } from './common.mjs';
 
 const c = counter(), WIDE = [1366, 768], PHONE = [390, 664];
@@ -86,6 +86,26 @@ const RUNS = {
     await press(year(p, 2017)); await p.selectOption('#topic', 'q'); eq([await kpi(p), await p.locator('#list').isDisabled()].join(), '0 | 0 | 0 | 0,true', 'an empty choice opens no empty list'); await press(p.locator('#clear'));
     /* held as soon as 2025 is written and before 2026 is: a press sent from here, or one that waits for a frame, can land a step late */ const held25 = p.evaluate(() => new Promise(done => { const lit = n => document.querySelector(`.yrs button:nth-child(${n})`).getAttribute('aria-pressed') === 'true', o = new MutationObserver(() => { if (document.querySelector('#play').textContent !== 'إيقاف' || !lit(10) || lit(11)) return; o.disconnect(); document.querySelector('#play').click(); done(); }); o.observe(document.querySelector('.yrs'), { subtree: true, attributes: true }); })); await press(p.locator('#play')); await held25; await press(p.locator('#play')); await p.waitForTimeout(1500); eq([await kpi(p), await p.locator('.yrs').evaluate(n => n.classList.contains('all'))].join(), OPEN[4] + ',true', 'held near the end and played on, it ends on the decade');
     await press(p.locator('#play')); await p.waitForFunction(() => +document.querySelector('.kpi b').textContent < 80); await p.waitForFunction(() => document.querySelector('.kpi b').textContent === '80', null, { timeout: 15000 }); eq(await kpi(p), OPEN[4], 'the years add up to the decade');
+  },
+  async near(o, eq, browser) {
+    // what a press opens, against the dots as they are drawn: the events within 22 px of it, the nearest first; and the event it was meant for
+    const DOT = ([i, dx, dy]) => { const all = [...document.querySelectorAll('#field circle.hit')], name = n => n.getAttribute('aria-label').replace(/، [^،]*$/, ''); all[i].scrollIntoView({ block: 'center', behavior: 'instant' }); const mid = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(all[i]).map((v, k) => Math.round(v + [dx, dy][k])); /* whole pixels: Safari's engine drops the rest */ return { x, y, n: all.length, want: name(all[i]), far: all.map(n => [name(n), Math.hypot(mid(n)[0] - x, mid(n)[1] - y)]) }; };
+    const right = (a, d) => { const far = new Map(d.far); return d.far.every(([w, r]) => Math.abs(r - 22) < .1 || a.includes(w) === r < 22) && a.every((w, i) => !i || far.get(w) >= far.get(a[i - 1]) - .1); };
+    /* closed on a phone, the sheet goes back in the history, and the page to where it stood: the next dot is measured after that */
+    const sheet = async p => { const s = await p.evaluate(() => { const d = document.querySelector('#dlg'), a = d.open ? [...document.querySelectorAll('#dl li')].filter(n => !n.children[1].textContent.includes('متابعة')).map(n => n.children[0].textContent) : [], t = document.querySelector('#dt').textContent; if (d.open) d.close(); return { a, t }; }); await p.waitForFunction(() => !history.state?.sheet, null, { polling: 20 }); await calm(p); return s; };
+    if (!o.touch) { // the mouse opens the one dot it is on, on the laptop and in a narrow window; so does the keyboard
+      for (const size of [[1560, 900], [682, 601]]) { const { ctx, at } = await context(browser, size), p = await at(4), got = []; for (const i of [3, 30, 60]) { const d = await p.evaluate(DOT, [i, 0, 0]); await p.mouse.click(d.x, d.y); const s = await sheet(p); got.push(s.a.length === 1 && s.a[0] === d.want); } eq(got.join(), 'true,true,true', `${size.join('x')}: a click on a dot opens that event alone`);
+        const d = await p.evaluate(DOT, [30, 0, 0]); await p.locator('#field circle.hit').nth(30).focus(); await p.keyboard.press('Enter'); eq((await sheet(p)).a.join(), d.want, `${size.join('x')}: and so does Enter`); await ctx.close(); }
+      return;
+    }
+    const p = await o.at(4); let meant = 0, exact = 0, tried = 0, wrong = ''; const n = (await p.evaluate(DOT, [0, 0, 0])).n; eq(n, 80, 'eighty dots to touch');
+    // each dot touched 9 px beside its middle, to one side after another
+    for (let i = 0; i < n; i++) { const d = await p.evaluate(DOT, [i, ...[[9, 0], [-9, 0], [0, -9], [0, 9]][i % 4]]); await p.touchscreen.tap(d.x, d.y); if (await p.locator('#field circle.hit').count() !== n) { await p.evaluate(() => document.querySelector('#clear').click()); continue; } /* the row's label */ const s = await sheet(p); tried++; meant += s.a.includes(d.want); if (right(s.a, d) && (s.a.length > 1 ? s.t.startsWith('الأقرب إلى موضع اللمس: ') : !s.t.includes('الأقرب'))) exact++; else wrong ||= `dot ${i}: ${s.t}: ${s.a.map(a => a.slice(0, 20)).join(' | ')} for ${d.far.filter(a => a[1] < 24).sort((a, b) => a[1] - b[1]).map(a => a[0].slice(0, 20) + ' ' + a[1].toFixed(1)).join(' | ')}`; }
+    eq(meant >= 73, true, `a finger 9 px off a dot finds its event in the sheet, ${meant} times of 80`); eq([exact === tried, wrong].join(' '), 'true ', 'the sheet holds the dots within 22 px, all of them, the nearest first');
+    // a national decision keeps its number
+    await p.locator('#field g.hit').nth(4).locator('circle').tap(); eq((await sheet(p)).t.startsWith('قرار وطني'), true, 'the number of a national decision still opens it');
+    // only what the filters leave
+    await year(p, 2023).tap(); const m = await p.locator('#field circle.hit').count(), d = await p.evaluate(DOT, [m >> 1, 0, 0]); await p.touchscreen.tap(d.x, d.y); const years = await p.locator('#dl li').evaluateAll(a => [...new Set(a.map(n => /\d+\/\d+\/(\d+)/.exec(n.children[1].textContent)[1]))].join()); eq([m < 80, years].join(), 'true,2023', 'with one year chosen, only its events');
   },
   async search(o, eq) {
     const press = q => o.touch ? q.tap() : q.click(), p = await o.at(4), q = p.locator('#dq'), rows = () => p.locator('#dl li:visible').count(), said = () => p.locator('#dm').textContent(), shut = async () => { await press(p.locator('#dx')); await p.waitForTimeout(150); };
