@@ -1,5 +1,5 @@
 /* the phone view: a scrolling column. The same query is in scripts/fit-stage.js, which decides it for the scripts */
-@media screen and (max-width:559px),screen and (orientation:portrait),screen and (max-height:500px) and (pointer:coarse){
+@media screen and (max-width:1023px),screen and (orientation:portrait),screen and (max-height:500px) and (pointer:coarse){
  :root{font-size:100%;--s:.875rem;--tabs:3.25rem;--pad:max(1rem,(100% - 40rem)/2)}
  html,body{height:auto}
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -50,6 +50,8 @@
 
  /* board 1 */
  #b0 .card>.draw:has(#race){flex:none;height:27rem;margin-block-start:.4rem}
+ /* a short window (a phone on its side): the chart is as tall as the room between the tabs and the dock, or the line's head ends above it */
+ @media (max-height:560px){#b0 .card>.draw:has(#race){height:clamp(15rem,calc(100svh - var(--tabs) - 5.5rem - env(safe-area-inset-bottom)),27rem)}}
  #b0 .draw:has(#mw){flex:none;height:14rem;margin-block-start:.5rem}
  @media (max-width:559px){#mn{min-height:4.35em}}
  .sta{grid-template-columns:4.6rem repeat(5,minmax(0,1fr));gap:.1rem .15rem}

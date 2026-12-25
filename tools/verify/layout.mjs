@@ -12,7 +12,8 @@ import { join } from 'node:path';
 import { ENGINES, launch, counter, calm, context, opt, framed } from './common.mjs';
 
 const SHOTS = opt('shots', ''); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]];
+const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]],
+  /* a window beside another one, and half an office screen: the column too, with a mouse */ NARROW = [[682, 601], [960, 945]];
 
 /* the states of each board, reached as a reader reaches them; true: the tooltips there are others than when the board opens, and are measured, at every size */
 const press = (q, i) => p => p.evaluate(([q, i]) => document.querySelectorAll(q)[i].click(), [q, i]);
@@ -53,7 +54,7 @@ const MEASURE = phone => {
   };
   if (phone) Object.assign(out, {
     'outside the screen': all.filter(n => (!svg(n) || n.tagName === 'text')).filter(n => { const r = n.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).map(name),
-    'under 12 px': words.filter(n => { const z = parseFloat(getComputedStyle(n).fontSize); /* 0: the play button's words give way to its icon */ return z && z < 12; }).map(name),
+    'under 12 px': words.filter(n => { const z = K * parseFloat(getComputedStyle(n).fontSize); /* 0: the play button's words give way to its icon */ return z && z < 12; }).map(name),
     'a field that makes Safari enlarge the page': [...document.querySelectorAll('select,input:not([type=range])')].filter(seen).filter(n => parseFloat(getComputedStyle(n).fontSize) < 16).map(name),
     'too small to press': [...document.querySelectorAll('button,select,input')].filter(seen).filter(n => { const r = n.getBoundingClientRect(); return r.height < 24 || r.width < 24; }).map(name),
     'tabs out of view': [...document.querySelectorAll('nav button')].filter(n => { const r = n.getBoundingClientRect(); return r.left < 0 || r.right > W; }).map(name),
@@ -74,14 +75,14 @@ const TIPS = () => {
 
 const c = counter();
 const PART = opt('part', '');
-async function sweep(browser, tag, size, touch, spoil) {
+async function sweep(browser, tag, size, touch, spoil, column = touch) {
   const found = [], log = [];
   // one page at a time in each window: the browser slows the drawing of a tab that is not in front
   for (const n of [0, 1, 2, 3, 4]) await framed(`${tag} ${size.join('x')} board ${n + 1}`, async () => {
     const { ctx, at, log: said } = await context(browser, size, { touch }), p = await at(n + 1); if (spoil) await spoil(p);
-    for (const [state, f, tips = !f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !touch && size[0] !== 1560 ? STATES[n].filter(s => s[2]) : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, touch), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (tips) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
+    for (const [state, f, tips = !f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !column && size[0] !== 1560 ? STATES[n].filter(s => s[2]) : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, column), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (tips) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
     // a board is mostly reached by its tab, not by its address: the first time it is drawn, its texts are not there yet
-    if (!spoil && [1560, 390].includes(size[0])) { const q = await at(n === 2 ? 5 : 3); await press('nav button', n)(q); await calm(q); const m = await q.evaluate(MEASURE, touch); c.check(!m.length, `${tag} ${size.join('x')} board ${n + 1}, by its tab`, m.join('\n        ')); await q.close(); await p.bringToFront(); }
+    if (!spoil && [1560, 390].includes(size[0])) { const q = await at(n === 2 ? 5 : 3); await press('nav button', n)(q); await calm(q); const m = await q.evaluate(MEASURE, column); c.check(!m.length, `${tag} ${size.join('x')} board ${n + 1}, by its tab`, m.join('\n        ')); await q.close(); await p.bringToFront(); }
     if (!touch && !spoil && size[0] === 1560) { await p.emulateMedia({ media: 'print' }); await calm(p); const m = await p.evaluate(MEASURE, false); c.check(!m.length, `${tag} board ${n + 1}, in print`, m.join('\n        ')); }
     log.push(...said); await ctx.close();
   });
@@ -98,7 +99,7 @@ for (const e of ENGINES) {
     // a fault counts as caught only by the measure made for it: another one that happens to notice does not prove it alive
     await Promise.all([...Object.entries(SPOIL).map(async ([k, [by, f, touch = false]]) => { const m = await sweep(browser, e, touch ? [390, 664] : [1560, 900], touch, f); c.check(m.some(x => x.startsWith(by + ':')), `self-test: «${k}» was not caught as «${by}»`, m.slice(0, 2).join(' | ')); }),
       ...[false, true].map(async touch => { const m = await sweep(browser, e, touch ? [390, 664] : [1560, 900], touch, async () => {}); c.check(!m.length, `self-test: the untouched ${touch ? 'phone' : 'laptop'} page is clean`, m.join(' | ')); })]);
-  } else { if (PART !== 'phone') await Promise.all(WIDE.map(s => sweep(browser, e, s, false))); if (PART !== 'wide') await Promise.all(PHONES.map(s => sweep(browser, e, s, true))); }
+  } else { if (PART !== 'phone') await Promise.all(WIDE.map(s => sweep(browser, e, s, false))); if (PART !== 'wide') await Promise.all([...PHONES.map(s => sweep(browser, e, s, true)), ...NARROW.map(s => sweep(browser, e, s, false, null, true))]); }
   await browser.close();
 }
 c.end('layout' + (PART ? ', ' + PART : ''));
