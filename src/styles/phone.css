@@ -140,7 +140,8 @@
  .dock .yrs button[aria-pressed=true]{background:none;color:#FFF;font-weight:600}
  .dock .yrs button[aria-pressed=true]::before{background:var(--t40)}
  .dock .yrs:not(.all) button[aria-pressed=true]{background:var(--t40);color:var(--navy)}
- .dock .yrs:not(.all) button[aria-pressed=true]::before{background:var(--navy)}
+ /* narrower than its cell: navy to the edges is the dock's own colour, and the cell would look empty */
+ .dock .yrs:not(.all) button[aria-pressed=true]::before{background:var(--navy);width:50%}
 
  #tip{max-width:min(20rem,calc(100vw - 16px))}
 
