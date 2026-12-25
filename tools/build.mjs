@@ -1,5 +1,6 @@
 // Builds dist/index.html: one self-contained file (fonts, styles, data, scripts inline), ready to paste
 // into a Google Sites embed. Usage: node tools/build.mjs [--no-minify]
+import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, extname, join, posix, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -33,6 +34,7 @@ async function styles(html, minify) {
 }
 
 // the browser tab's icon goes inside the page; the iPhone's home screen reads its own as a file beside it, and only when the page is added there
+const MARK = 'e245e4578a35cd99e8d9c3f05350557cf04207d6d7411139d87e11caba35c2bc';
 const ICON = '<link rel="apple-touch-icon" href="apple-touch-icon.png">';
 function icon(html) {
   return html.replace(/<link rel="icon" href="([^":]+)">/, (_, f) => `<link rel="icon" href="data:${MIME[extname(f)]};base64,${readFileSync(join(SRC, f)).toString('base64')}">`);
@@ -93,6 +95,9 @@ export async function build({ minify = true, out = join(ROOT, 'dist', 'index.htm
   html = data(html);
   html = await scripts(html, minify);
   if (/data-src=|build:include|<link (?!rel="icon" href="data:)/.test(html.replace(ICON, ''))) fail('a build marker was left unresolved');
+  // the mark is the ministry's own file, to the letter (assets/logo/HRSD_mark.svg of the design system), and the tab carries it
+  if (createHash('sha256').update(read('assets/mark.svg').replace(/\r\n/g, '\n')).digest('hex') !== MARK) fail('assets/mark.svg is not the ministry\'s mark as it was issued');
+  if (!html.includes('<link rel="icon" href="data:image/svg+xml;base64,')) fail('the page does not carry its icon');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
   // the link-preview picture: read by WhatsApp and the like from the published address, never by the page

@@ -2,7 +2,7 @@
  "sources/beneficiaries-2022.json": "6ab4d7038d1d831afa569751b9bd6d7df2c163430fb615979086e49a81746953",
  "sources/datasaudi-labour-2026-12-23.json": "cc37c1c4bb28bd438fb40fad61da982c3e2bb056e9ce1a3672ee6c856a5e51e5",
  "sources/governorates-2022.json": "f139788763542725243952abdc04a6bc84a3d90fff118c50ddaaa0ee9ed34520",
- "sources/labour-events.json": "aa9cb3d79c9fd5430401beafb4f08378845c998a2130db0e038530be2ef1c9a4",
+ "sources/labour-events.json": "551c6088ab201dfc86c362e1b33788eb115883d49e4bae61fec7ffce705890e9",
  "sources/series-excerpt.json": "3378c0ed4b356230210ae5c56346281c9932c21b82792b1f8f793b735b3ea20f",
  "src/data/labour.json": "3c3e112a0a2dd78e5878f5fa64bf8b4bd41f56335aec0e164d3bf64f599cf931"
 }
