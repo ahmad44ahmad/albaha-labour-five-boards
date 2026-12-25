@@ -10,9 +10,10 @@ export const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? 
 export const FILE = opt('new', join(ROOT, 'dist', 'index.html')), HREF = /^https?:/.test(FILE) ? FILE : pathToFileURL(resolve(FILE)).href;
 export const ENGINES = opt('engines', process.env.ENGINES || 'chromium').split(',');
 const ARGS = ['--disable-gpu', '--disable-partial-raster', '--disable-skia-runtime-opts'];
-export const launch = e => pw[e].launch(e === 'chromium' ? { channel: process.env.PW_CHANNEL || 'chromium', args: ARGS } : {});
+/* bars: with the scrollbars of an office computer, which Playwright hides; WebKit has no such switch */
+export const launch = (e, bars) => pw[e].launch(e === 'chromium' ? { channel: process.env.PW_CHANNEL || 'chromium', args: ARGS, ...(bars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) } : {});
 
-export const counter = () => { const c = { bad: 0, good: 0, check(ok, what, detail = '') { if (ok) c.good++; else { c.bad++; console.log(`FAIL  ${what}${detail !== '' ? ': ' + detail : ''}`); } }, end(name) { console.log(`${c.bad ? 'FAIL' : 'PASS'}: ${name} in ${ENGINES.join(' and ')}, ${c.good} checks passed, ${c.bad} failed.`); process.exitCode = c.bad ? 1 : 0; } }; return c; };
+export const counter = () => { const c = { bad: 0, good: 0, check(ok, what, detail = '') { if (ok) c.good++; else { c.bad++; console.log(`FAIL  ${what}${detail !== '' ? ': ' + detail : ''}`); } }, end(name) { if (!c.good && !c.bad) c.check(false, 'nothing was checked: is the name or the size right?'); console.log(`${c.bad ? 'FAIL' : 'PASS'}: ${name} in ${ENGINES.join(' and ')}, ${c.good} checks passed, ${c.bad} failed.`); process.exitCode = c.bad ? 1 : 0; } }; return c; };
 /* three drawn frames; a window that draws none for twenty seconds is an error, not a wait: the suite once stood still for an hour on one */
 export const calm = p => Promise.race([p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))), new Promise((_, no) => setTimeout(() => no(new Error('no frame drawn in 20 s')), 20000).unref())]);
 

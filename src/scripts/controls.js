@@ -16,7 +16,7 @@ import { TWO, saudis } from './boards/private.js';
 
 const DRAW = [race, gap, ranks, field, weight];
 const PLAY = 'تشغيل السنوات', STOP = 'إيقاف';
-let timer = 0, grown = false;
+let timer = 0, grown = false, opened = false;
 /* on a phone: wait calls off a start that waits for the page to arrive; unwatch ends the watch for the opening */
 let wait = null, unwatch = null;
 /* the private sector's count has two dates, not a line of quarters: that view has no years and nothing to play */
@@ -62,9 +62,11 @@ function yearButtons() {
 
 function go(i) {
   if (st.b === 3 && grown) { st.y0 = 2016; st.y1 = 2026; grown = false; }
-  stop(); st.b = i; document.body.dataset.b = i; history.replaceState(null, '', '#' + (i + 1)); render();
-  // on a phone a new board starts at its headline, under the tabs that stay in view
-  if (narrow()) scrollTo(0, Math.min(scrollY, $('.top').offsetHeight - $('nav').offsetHeight));
+  // the address changed while the opening plays: it ends on today, as a press ends it
+  if (opened) { opened = false; if (timer) st.q = X.Q; }
+  stop(); st.b = i; document.body.dataset.b = i; try { history.replaceState(null, '', '#' + (i + 1)); } catch { /* a page written into a frame has no address of its own */ } render();
+  // a new board starts at its headline: on a phone under the tabs that stay in view, on a laptop's short window at the top of the stage
+  scrollTo(0, narrow() ? Math.min(scrollY, $('.top').offsetHeight - $('nav').offsetHeight) : 0);
 }
 function render() {
   if (!st.run && (timer || wait)) stop(); // a year chosen on the chart ends the playback
@@ -149,8 +151,8 @@ function intro() {
   else opening();
 }
 function opening() {
-  play();
-  const end = ev => { if (narrow() && ev.type === 'click' && !ev.target.closest('button,select,a,svg')) return; /* a touch on the text is not an order */ removeEventListener('click', end, true); removeEventListener('keydown', end, true); if (timer && !ev.target.closest?.('#play')) { stop(); st.q = X.Q; render(); } };
+  opened = true; play();
+  const end = ev => { if (narrow() && ev.type === 'click' && !ev.target.closest('button,select,a,svg')) return; /* a touch on the text is not an order */ removeEventListener('click', end, true); removeEventListener('keydown', end, true); opened = false; if (timer && !ev.target.closest?.('#play')) { stop(); st.q = X.Q; render(); } };
   addEventListener('click', end, true); addEventListener('keydown', end, true);
 }
 
@@ -173,8 +175,13 @@ export function initControls() {
   $('#play').onclick = play; dragYears();
   // arrows move between boards (in RTL, left is next); not while the dialog, a select or a slider has the keys
   addEventListener('keydown', ev => { if ($('#dlg').open || /SELECT|INPUT/.test(ev.target.tagName)) return; const d = { ArrowLeft: 1, ArrowRight: -1 }[ev.key]; if (d && B[st.b + d]) go(st.b + d); });
-  // the stage's size changes with the frame: redraw the board on screen once a frame; on a phone only the width counts
-  let rs = 0, size = ''; const watch = new ResizeObserver(([{ contentRect: r }]) => { const now = narrow() ? 'w' + r.width : r.width + 'x' + r.height; if (now === size) return; size = now; cancelAnimationFrame(rs); rs = requestAnimationFrame(() => narrow() === !!dock ? DRAW[st.b]() : render()); });
+  // the stage's size changes with the frame: redraw the board on screen once a frame; on a phone only the width counts, but for board 1's chart, which a short window makes lower
+  const lower = () => { const s = $('#race'), h = s.getBoundingClientRect().height; return narrow() && st.b === 0 && h > 0 && Math.abs(s.viewBox.baseVal.height - h) > 1; };
+  let rs = 0, size = ''; const watch = new ResizeObserver(([{ contentRect: r }]) => { const now = narrow() ? 'w' + r.width : r.width + 'x' + r.height; if (now === size && !lower()) return; size = now; cancelAnimationFrame(rs); rs = requestAnimationFrame(() => narrow() === !!dock ? DRAW[st.b]() : render()); });
+  // paper takes the laptop's stage, whatever the window: from the column, the charts are drawn for the stage while it prints, and for the column again after
+  let paper = false; matchMedia('print').addEventListener('change', ev => {
+    if (ev.matches && narrow()) { paper = true; document.documentElement.classList.add('fit'); window.__K = 1; render(); } else if (paper && !ev.matches) { paper = false; dispatchEvent(new Event('resize')); render(); }
+  });
   // the first draw waits for the fonts, so every measured label has its final width; #2 .. #5 opens that board
   const asked = () => Math.min(4, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
   // a link to another board, pressed or pasted while the page is open, changes only the hash: nothing reloads. go() itself writes it silently

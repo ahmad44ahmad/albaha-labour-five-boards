@@ -9,10 +9,10 @@ export const tipHtml = (title, body) => `<b>${title}</b>${body}`;
 const named = (n, html) => { if (typeof html !== 'string' || n.hasAttribute('aria-label')) return; if (n.namespaceURI.endsWith('svg')) n.setAttribute('role', 'img'); else if (n.tagName !== 'BUTTON') return; n.setAttribute('aria-label', html.replace('</b>', '، ').replace(/<[^>]+>/g, '')); };
 /* the last pointer that touched the page: a finger has no hover, so on touch a tap shows the tooltip of a target that
    does nothing else, and it stays until the next tap or scroll; a target with an action (.hit) just acts */
-let by = '', owner = null, at = null;
-/* where the finger came down, for the click that follows it; null for a mouse or a key. The click cannot tell: a browser moves it to the target it takes
-   for the one meant, and Safari's engine calls it a mouse's */
-export const finger = () => by === 'touch' ? at : null;
+let by = '', owner = null, at = null, now = null;
+/* where the finger came down, for the one click that follows it; null for a mouse, a key, or a press that no pointer made (a screen reader's). The click cannot
+   tell: a browser moves it to the target it takes for the one meant, and Safari's engine calls it a mouse's */
+export const finger = () => now;
 const isTouch = ev => (ev.pointerType || by) === 'touch';
 export const hov = (n, html, on, off) => {
   named(n, html);
@@ -32,7 +32,8 @@ export const keys = (n, label, f) => { n.setAttribute('tabindex', 0); n.setAttri
 export const initTooltip = () => {
   const off = () => { if (tip.style.display === 'block') tip.style.display = 'none'; };
   addEventListener('keydown', ev => { by = ''; if (ev.key === 'Escape') off(); }, true);
-  addEventListener('pointerdown', ev => { by = ev.pointerType; at = [ev.clientX, ev.clientY]; if (by === 'touch') off(); }, true);
+  addEventListener('pointerdown', ev => { by = ev.pointerType; at = ev.isPrimary ? [ev.clientX, ev.clientY] : null; if (by === 'touch') off(); }, true);
+  addEventListener('pointercancel', () => { at = null; }, true); addEventListener('click', () => { now = by === 'touch' ? at : null; at = null; }, true);
   // a chart redrawn under the mouse never reports that the pointer left: hide the tooltip of a target that is gone
   addEventListener('pointerover', () => { if (owner && !owner.isConnected) { owner = null; off(); } }, true);
   addEventListener('scroll', () => { if (by === 'touch') off(); }, { passive: true, capture: true });

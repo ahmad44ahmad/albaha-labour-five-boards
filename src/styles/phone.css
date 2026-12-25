@@ -3,7 +3,11 @@
  :root{font-size:100%;--s:.875rem;--tabs:3.25rem;--pad:max(1rem,(100% - 40rem)/2)}
  html,body{height:auto}
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ /* the bar's place is kept under an open sheet: a wider column would be drawn anew, and the dot that had the focus would be gone */
+ html{scrollbar-gutter:stable}
  html:has(dialog[open]){overflow:hidden}
+ /* what the keyboard reaches is brought clear of the tabs and the dock, not under them */
+ body>:not(.top,.dock,dialog) :is(button,select,input,[tabindex]),.next{scroll-margin-block:4rem 5rem}
  body{display:block;overflow:visible;min-height:100vh;min-height:100svh}
  button:active,.hit:active{opacity:.6}
 
@@ -142,6 +146,9 @@
  .dock .yrs:not(.all) button[aria-pressed=true]{background:var(--t40);color:var(--navy)}
  /* narrower than its cell: navy to the edges is the dock's own colour, and the cell would look empty */
  .dock .yrs:not(.all) button[aria-pressed=true]::before{background:var(--navy);width:50%}
+
+ /* Windows high contrast paints every ground alike: the drawn icon and the bars take the colours of words */
+ @media (forced-colors:active){.dock .act{border:2px solid ButtonText}.dock .act::before,.dock .yrs button::before,.dock .yrs button[aria-pressed=true]::before{forced-color-adjust:none;background:ButtonText}.dock .yrs:not(.all) button[aria-pressed=true]::before{forced-color-adjust:none;background:Highlight}}
 
  #tip{max-width:min(20rem,calc(100vw - 16px))}
 

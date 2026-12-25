@@ -3,7 +3,7 @@ html,body{height:100%}
 body{margin:0;font:400 1rem/1.5 "HRSD Gov","Sakkal Majalla",sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;overflow:hidden;
  --bg:#FFF;--ink:var(--navy);--mut:var(--fg2);--card:var(--soft);--rule:var(--line);--ctl:#FFF}
 body[data-b="0"]{--bg:var(--navy);--ink:#FFF;--mut:var(--b20);--card:var(--navy2);--rule:var(--navy3);--ctl:var(--navy2)}
-body[data-b="2"]{--bg:var(--soft);--card:#FFF;--rule:var(--t40)}
+body[data-b="2"]{--bg:var(--soft);--card:#FFF;--rule:var(--t40);--hov:var(--t20) /* its lines have the chosen button's colour */}
 body[data-b="3"]{--bg:var(--soft);--card:#FFF}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
 button,select{font:inherit;color:inherit}b{font-weight:600}
@@ -32,7 +32,7 @@ body[data-b="0"] .kpi .o b{color:var(--or)}
 .ctl{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;padding:.35rem 2rem .7rem;font-size:var(--s)}
 .seg{display:flex;background:var(--ctl);border-radius:6px;box-shadow:inset 0 0 0 1px var(--rule)}
 .seg button{padding:.35rem .7rem;border-radius:6px}
-.seg button:hover{background:var(--rule)}
+.seg button:hover{background:var(--hov,var(--rule))}
 /* white on the full teal is 3.5 to 1, too little for words of this size; navy on its 40% is 6.9 */
 .seg button[aria-pressed=true]{background:var(--t40);color:var(--navy);font-weight:600}
 .yrs{touch-action:pan-y;user-select:none;-webkit-user-select:none}

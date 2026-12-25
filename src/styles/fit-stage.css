@@ -4,7 +4,8 @@ html.fit body{position:absolute;top:0;left:0;width:1560px;height:900px;transform
 /* where the window is wider than the stage, the navy bar runs on to its edges. An image, not a
    box-shadow: a shadow is cut out under its own box, and Safari's engine shows a hairline where the two meet */
 @media screen{html.fit body{overflow:visible}html.fit .top{border-image:linear-gradient(var(--navy),var(--navy)) fill 0/0/0 1559px}}
-/* the short window of a small laptop: the stage is taller than it, and the page scrolls; not under an open sheet of events */
-@media screen{html.fit.tall{height:auto;overflow:hidden auto}html.fit.tall:has(dialog[open]){overflow:hidden}}
+/* the short window of a small laptop: the stage is taller than it, and the page scrolls; not under an open sheet of events.
+   scroll, not auto: fit-stage.js reads the width without the bar, which must stand there before the stage has its size */
+@media screen{html.fit.tall{height:auto;overflow:hidden scroll}html.fit.tall:has(dialog[open]){overflow:hidden}}
 #tip{font-family:"HRSD Gov","Sakkal Majalla",sans-serif;line-height:1.5}
 @media print{html.fit body{transform:none!important;position:static}}
