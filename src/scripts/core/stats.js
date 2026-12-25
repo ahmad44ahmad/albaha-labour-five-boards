@@ -25,6 +25,14 @@ export function stats(D) {
   // the quarters in which the source splits the regions in a way its own neighbours contradict (tools/data/build-data.mjs finds them)
   const odd = (i, q) => D.odd.r.includes(i) && D.odd.q.includes(D.aq[q]), oddYear = (i, y) => at(D.aq, y).some(q => odd(i, q));
   const grow = (s, i, y) => yn('g', s, i, y) / yn('g', s, i, 2017);
+  /* board 1: Al-Baha's share of women in quarter q had its men stayed as many as in the first quarter, and the place it would give among the
+     other regions as they were. turns = the regions that take that place from it, or give it, only by the source's inconsistent split: an odd
+     quarter puts them on the other side of it than the nearest consistent quarter before or after does */
+  const heldShare = (k, q) => { const f = n(k, 'f', BA, q); return 100 * f / (f + n(k, 'm', BA, 0)); };
+  const near = (q, d) => { while (D.odd.q.includes(D.aq[q])) q += d; return q; };
+  const held = (k, q) => { const v = heldShare(k, q), over = (i, j) => share(k, i, j) > heldShare(k, j); return { v, rank: 1 + P.filter(i => i !== BA && share(k, i, q) > v).length, turns: k === 'c' ? [] : D.odd.r.filter(i => odd(i, q) && [-1, 1].some(d => over(i, near(q, d)) !== over(i, q))) }; };
+  // the quarter in which a count of the registers is highest
+  const peak = f => D.aq.reduce((a, _, j) => f(j) > f(a) ? j : a, 0);
   /* board 3's indicators. hi: more is better; up: the group "where we lead"; g: counted from social insurance */
   const times = v => '×' + v.toFixed(2);
   const IND = [
@@ -56,5 +64,5 @@ export function stats(D) {
     { k: 'men', need: () => menGoal, part: s => ofNeed(s.am, menGoal), done: s => s.am >= menGoal, go: () => ({ aw: 0, am: menGoal }) },
     { k: 'both', need: () => both, part: s => (Math.min(s.am, menGoal) + Math.min(s.aw, keep(menGoal))) / both, done: s => s.am >= menGoal && s.aw >= keep(menGoal), go: () => ({ aw: keep(menGoal), am: menGoal }) },
   ];
-  return { P, n, share, rank, at, lastQ, yn, yshare, rate, emp, odd, oddYear, grow, IND, Q, F0, M0, SA, sim, KN, KALL, weight, need, above, saudiGoal, menGoal, keep, goals };
+  return { P, n, share, rank, at, lastQ, yn, yshare, rate, emp, odd, oddYear, grow, held, peak, IND, Q, F0, M0, SA, sim, KN, KALL, weight, need, above, saudiGoal, menGoal, keep, goals };
 }

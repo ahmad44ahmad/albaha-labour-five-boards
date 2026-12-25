@@ -5,7 +5,7 @@
 //   node tools/verify/layout.mjs [--part wide|phone] [--new FILE|URL] [--engines chromium,webkit] [--shots DIR] [--self-test]
 // The laptop stage is one drawing scaled to the window, so every state is measured at 1560x900 and the opening at the other
 // sizes; a phone's width changes the drawing, so every state is measured at each width.
-// On board 4 the sheet of events is measured too, and on every board every tooltip.
+// On board 4 the sheet of events is measured too, and on every board every tooltip; on board 1 in each register, where they say other things.
 // --self-test spoils the page seven ways and passes only when each is caught by the measure made for it.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,12 +14,12 @@ import { ENGINES, launch, counter, calm, context, opt } from './common.mjs';
 const SHOTS = opt('shots', ''); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]];
 
-/* the states of each board, reached as a reader reaches them */
+/* the states of each board, reached as a reader reaches them; true: the tooltips there are others than when the board opens, and are measured, at every size */
 const press = (q, i) => p => p.evaluate(([q, i]) => document.querySelectorAll(q)[i].click(), [q, i]);
 const slide = (id, v) => p => p.evaluate(([id, v]) => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); }, [id, v]);
 const yrs = n => Array.from({ length: n }, (_, i) => ['year ' + (i + 1), press('.yrs button', i)]);
 const STATES = [
-  [...yrs(10), ['civil service', press('.lens button', 1)], ...yrs(10).map(([n, f]) => ['civil ' + n, f]), ['both registers', press('.lens button', 2)], ...yrs(10).map(([n, f]) => ['both ' + n, f]), ['the private sector', press('.lens button', 3)], ['back to social insurance', press('.lens button', 0)]],
+  [...yrs(10), ['civil service', press('.lens button', 1), true], ...yrs(10).map(([n, f]) => ['civil ' + n, f]), ['both registers', press('.lens button', 2), true], ...yrs(10).map(([n, f]) => ['both ' + n, f]), ['the private sector', press('.lens button', 3)], ['back to social insurance', press('.lens button', 0)]],
   [['women', press('.sex button', 1)], ['men', press('.sex button', 2)]],
   [...yrs(10), ...Array.from({ length: 8 }, (_, i) => ['indicator ' + (i + 1), press('.ind .nm', i)])],
   [['the sheet of all events', press('#list', 0)], ['the sheet closed', press('#dx', 0)], ['the sheet of a governorate', press('.gov button', 0)], ['closed again', press('#dx', 0)], ['with a figure', press('.kind button', 1)], ['all again', press('.kind button', 0)], ...yrs(11).flatMap(([n, f], i) => [[n, f], [n + ' off', press('.yrs button', i)]]), ['one topic', p => p.selectOption('#topic', 'w')]],
@@ -76,7 +76,7 @@ async function sweep(browser, tag, size, touch, spoil) {
   // one page at a time in each window: the browser slows the drawing of a tab that is not in front
   for (const n of [0, 1, 2, 3, 4]) {
     const p = await at(n + 1); if (spoil) await spoil(p);
-    for (const [state, f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !touch && size[0] !== 1560 ? [] : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, touch), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (!f) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
+    for (const [state, f, tips = !f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !touch && size[0] !== 1560 ? STATES[n].filter(s => s[2]) : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, touch), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (tips) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
     // a board is mostly reached by its tab, not by its address: the first time it is drawn, its texts are not there yet
     if (!spoil && [1560, 390].includes(size[0])) { const q = await at(n === 2 ? 5 : 3); await press('nav button', n)(q); await calm(q); const m = await q.evaluate(MEASURE, touch); c.check(!m.length, `${tag} ${size.join('x')} board ${n + 1}, by its tab`, m.join('\n        ')); await q.close(); await p.bringToFront(); }
     if (!touch && !spoil && size[0] === 1560) { await p.emulateMedia({ media: 'print' }); await calm(p); const m = await p.evaluate(MEASURE, false); c.check(!m.length, `${tag} board ${n + 1}, in print`, m.join('\n        ')); }
