@@ -1,7 +1,7 @@
 // On a phone, the chart that plays comes between the tabs and the dock before its years go on, and the first visit's opening waits
 // until the chart has been scrolled into view (src/scripts/core/frame.js). The layout of the phone view is layout.mjs --part phone.
 //   node tools/verify/phone.mjs [--new FILE|URL] [--engines chromium,webkit] [--size 390x664]
-import { ENGINES, launch, counter, context, lanes, opt } from './common.mjs';
+import { ENGINES, launch, counter, context, lanes, opt, framed as redo } from './common.mjs';
 
 /* iPhone Pro Max and a common iPhone, the whole screen and what Safari's bars leave of it; and one held on its side */
 const SIZES = [[430, 932], [430, 740], [390, 844], [390, 664], [844, 340]], c = counter(), check = c.check;
@@ -121,5 +121,5 @@ function framing(browser, tag, size) {
 }
 
 // six windows at a time: with more, Safari's engine stops drawing in some of them
-for (const e of ENGINES) { const browser = await launch(e); await lanes(SIZES.filter(s => [s.join('x'), ''].includes(opt('size', ''))).flatMap(s => framing(browser, e, s)), f => f()); await browser.close(); }
+for (const e of ENGINES) { const browser = await launch(e); await lanes(SIZES.filter(s => [s.join('x'), ''].includes(opt('size', ''))).flatMap(s => framing(browser, e, s)), f => redo(`${e}, framing`, f)); await browser.close(); }
 c.end('framing on a phone');
