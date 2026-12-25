@@ -1,6 +1,9 @@
 /* 2 */
 body[data-b="1"] #b1{display:grid;grid-template-columns:minmax(0,63fr) minmax(0,37fr)}
 #b1 .side{grid-template-rows:minmax(0,1fr) auto}
+.view{font-size:var(--s);flex:none}
+.view button{padding-block:.15rem}
+#b1 .hh+.hh{margin-block-start:.15rem;gap:.1rem 1rem}
 .pr{display:grid;grid-template-columns:9.6rem repeat(3,minmax(0,1fr));gap:.1rem .5rem;align-items:baseline;margin-block:.3rem .5rem}
 .pr.ep{grid-template-columns:9.6rem repeat(2,minmax(0,1fr));margin-block:0 .5rem;padding-block-start:.35rem;border-block-start:1px solid var(--b20)}
 .pr.ep .hd:first-child{text-align:start;font-weight:600;color:var(--ink)}

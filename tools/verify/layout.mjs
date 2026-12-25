@@ -20,7 +20,7 @@ const slide = (id, v) => p => p.evaluate(([id, v]) => { const n = document.getEl
 const yrs = n => Array.from({ length: n }, (_, i) => ['year ' + (i + 1), press('.yrs button', i)]);
 const STATES = [
   [...yrs(10), ['civil service', press('.lens button', 1), true], ...yrs(10).map(([n, f]) => ['civil ' + n, f]), ['both registers', press('.lens button', 2), true], ...yrs(10).map(([n, f]) => ['both ' + n, f]), ['the private sector', press('.lens button', 3)], ['back to social insurance', press('.lens button', 0)]],
-  [['women', press('.sex button', 1)], ['men', press('.sex button', 2)]],
+  [['women', press('.sex button', 1), true], ['men', press('.sex button', 2), true], ['participation, men', press('.view button', 1), true], ['participation, all', press('.sex button', 0), true], ['participation, women', press('.sex button', 1), true], ['the gap again', press('.view button', 0)]],
   [...yrs(10), ...Array.from({ length: 8 }, (_, i) => ['indicator ' + (i + 1), press('.ind .nm', i)])],
   [['the sheet of all events', press('#list', 0)], ['the sheet closed', press('#dx', 0)], ['the sheet of a governorate', press('.gov button', 0)], ['closed again', press('#dx', 0)], ['with a figure', press('.kind button', 1)], ['all again', press('.kind button', 0)], ...yrs(11).flatMap(([n, f], i) => [[n, f], [n + ' off', press('.yrs button', i)]]), ['one topic', p => p.selectOption('#topic', 'w')]],
   [['women +6', slide('aw', 6)], ['women +3300', slide('aw', 3300)], ['every man of 2017', slide('am', 2194)], ['reset', press('#clear', 0)], ['men of 2017', press('#goal button', 6)], ['balanced growth', press('#goal button', 7)], ['in new jobs', press('.jobs button', 1)]],

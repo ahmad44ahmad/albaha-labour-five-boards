@@ -6,7 +6,7 @@ import { $, $$, el, narrow } from './core/dom.js';
 import { p1, pp, nf, cnt, bd } from './core/format.js';
 import { frame, whenSeen } from './core/frame.js';
 import { open } from './evidence.js';
-import { B, FT, LENS, SEX, JOBS, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
+import { B, FT, LENS, SEX, VIEW, JOBS, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
 import { race, quarter } from './boards/race.js';
 import { gap, both } from './boards/gap.js';
 import { ranks, rankOf, start, unranked, yname } from './boards/ranks.js';
@@ -75,7 +75,7 @@ function render() {
   $$('nav button').forEach((n, i) => n.setAttribute('aria-current', i === b)); $$('[data-on]').forEach(n => n.style.display = n.dataset.on.split(' ').includes(String(b)) ? '' : 'none');
   if (timeless()) ['.yrs', '#play'].forEach(q => { $(q).style.display = 'none'; });
   const press = (q, v) => $$(q + ' button').forEach(n => n.setAttribute('aria-pressed', n.dataset.v === v));
-  press('.lens', st.lens); press('.sex', st.sex); press('.kind', st.k); press('.jobs', st.jobs); $('#topic').value = st.t;
+  press('.lens', st.lens); press('.sex', st.sex); press('.view', st.view); press('.kind', st.k); press('.jobs', st.jobs); $('#topic').value = st.t;
   $('#list').textContent = 'اعرض الأحداث (' + F().length + ')'; $('#list').disabled = !F().length;
   $('#clear').hidden = b === 3 && (st.run || allYears() && !st.t && st.k === 'all'); $('#clear').disabled = b === 4 && !(st.aw || st.am); $('#clear').textContent = b === 4 ? 'إعادة المؤشرين إلى الصفر' : 'مسح الاختيار';
   $('.kpi').replaceChildren(...KPI[b]().map(([n, l, o]) => el('div', o ? 'o' : '', `<b dir="ltr">${n}</b><span>${l}</span>`)));
@@ -161,6 +161,7 @@ export function initControls() {
   const seg = (q, items, f) => $(q).append(...items.map(([v, l]) => { const b = el('button', '', l); b.dataset.v = v; b.onclick = () => f(v); return b; }));
   seg('.lens', Object.entries(LENS).map(([k, v]) => [k, v.n]), v => { stop(); set({ lens: v }); });
   seg('.sex', Object.entries(SEX).map(([k, v]) => [k, v.n]), v => set({ sex: v }));
+  seg('.view', Object.entries(VIEW).map(([k, v]) => [k, v.n]), v => set({ view: v }));
   seg('.kind', KINDS, v => set({ k: v }));
   seg('.jobs', Object.entries(JOBS).map(([k, v]) => [k, v.n]), v => set({ jobs: v }));
   $('#topic').append(...[['', ALL_TOPICS], ...TP.map(t => [t, `${D.topics[t]} (${EV.filter(e => e.t === t).length})`])].map(([v, l]) => new Option(l, v))); $('#topic').onchange = ev => set({ t: ev.target.value });

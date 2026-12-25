@@ -10,6 +10,8 @@ button,select{font:inherit;color:inherit}b{font-weight:600}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:start}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 svg{display:block;width:100%;height:100%;overflow:visible}
+/* Chromium rings an svg target that a tap or a click has focused; the keyboard's ring stays */
+svg [tabindex]:focus:not(:focus-visible){outline:0}
 svg text{font-family:inherit;fill:var(--ink)}
 .top{background:var(--navy);color:#FFF;display:flex;align-items:center;gap:1.75rem;padding:.7rem 2rem}
 .top .logo svg{height:3.1rem;width:auto}

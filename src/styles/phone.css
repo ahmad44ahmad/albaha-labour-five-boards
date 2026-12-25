@@ -68,6 +68,10 @@
  /* board 2 */
  #b1 .draw:has(#gap){flex:none;height:26rem;margin-block-start:.4rem}
  #b1 .draw:has(#diff){flex:none;height:14rem;margin-block-start:.4rem}
+ .view button{min-height:2.75rem;padding:.3rem .9rem}
+ #b1 .side .hh{row-gap:.5rem}
+ #dh{flex-basis:100%} /* a longer title must not push the switch from under the finger */
+ #b1 .hh+.hh{margin-block-start:.5rem}
  .pr{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
  .pr.ep{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1.5fr))}
 
