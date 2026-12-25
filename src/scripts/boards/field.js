@@ -1,10 +1,11 @@
 /* board 4, a decade of work: the region's labour events by kind and date, under the national decisions of the same years */
 import { D, YS, TP, EV } from '../core/data.js';
+import { BA } from '../core/stats.js';
 import { st, F, set } from '../core/state.js';
 import { $, el, R, S, T, box, narrow } from '../core/dom.js';
 import { C } from '../core/palette.js';
-import { cnt, day, bd, ltr, nf } from '../core/format.js';
-import { hov, act, tipHtml } from '../tooltip.js';
+import { cnt, day, bd, ltr, nf, p1, r1 } from '../core/format.js';
+import { hov, act, keys, tipHtml } from '../tooltip.js';
 import { open } from '../evidence.js';
 import { FIG, CTX, GOV } from '../../data/copy.js';
 
@@ -43,10 +44,13 @@ export function field() {
   if (st.run || (st.y0 === 2016 && st.y1 < 2026)) T(s, 1.2 * f, top + 1.1 * f, 'حتى ' + st.y1, { at: 'right', w: 800, s: 1.6 * f, halo: C.white });
 }
 
-/* under the chart: what the events do not count (labour cases, the non-profit sector) and the governorates they name */
+/* under the chart: what the events do not count (labour cases, the non-profit sector, the beneficiaries empowered) and the governorates they name, or do not */
 function context() {
-  const L = D.law, per = (n, w) => (1e4 * n / w).toFixed(1);
-  $('#ctx').append(el('p', '', CTX.law({ n: nf(L.cases), a: ltr(per(L.cases, D.priv.n)), k: ltr(per(L.casesk, D.priv.nk)) })), el('p', '', CTX.npo({ n: nf(D.npo) })));
-  const v = [...new Set(EV.flatMap(e => e.v || []))].map(g => [g, EV.filter(e => e.v?.includes(g))]).sort((a, b) => b[1].length - a[1].length), d = el('div', 'gov', `<span>${GOV}</span>`);
-  d.append(...v.map(([g, es]) => { const b = el('button', '', `${g} <b>${es.length}</b>`); act(b, `${g}: ${cnt(es.length)}`, () => open('محافظة ' + g, es, a => a.v?.includes(g))); return b; })); $('#ctx').append(d);
+  const L = D.law, per = (n, w) => (1e4 * n / w).toFixed(1), B = D.ss, of = (n, w) => ltr(r1(100 * n / w));
+  $('#ctx').append(el('p', '', CTX.law({ n: nf(L.cases), a: ltr(per(L.cases, D.priv.n)), k: ltr(per(L.casesk, D.priv.nk)) })), el('p', '', CTX.npo({ n: nf(D.npo) })), el('p', 'ss', CTX.ss({ n: nf(B.n), y: B.y, by: B.by, a: of(B.n, B.base), k: of(B.nk, B.basek) })));
+  const v = [...new Set(EV.flatMap(e => e.v || []))].map(g => [g, EV.filter(e => e.v?.includes(g))]).sort((a, b) => b[1].length - a[1].length), d = el('div', 'gov', `<span class="t">${GOV.named}</span>`);
+  d.append(...v.map(([g, es]) => { const b = el('button', '', `${g} <b>${es.length}</b>`); act(b, `${g}: ${cnt(es.length)}`, () => open('محافظة ' + g, es, a => a.v?.includes(g))); return b; }));
+  // the rest of the ten: no button, for there is nothing to open. The governorate that bears the region's name cannot be told from it, so it is in neither list
+  const none = D.pop.g.filter(([g]) => g !== D.reg[BA] && !v.some(([n]) => n === g)), n = none.reduce((s, [, people]) => s + people, 0), t = GOV.tip({ quiet: EV.filter(e => !e.v).length, n: nf(n), p: ltr(p1(100 * n / D.pop.n)) });
+  d.append(el('span', 't', GOV.none), ...none.map(([g]) => { const c = el('span', 'no', g); hov(c, tipHtml(g, t)); keys(c, g + '، ' + t); return c; })); $('#ctx').append(d);
 }

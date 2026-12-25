@@ -6,5 +6,7 @@ body[data-b="0"] #b0{display:grid;grid-template-columns:minmax(0,60fr) minmax(0,
 .sta .lb{font-size:var(--s);color:var(--mut)}
 .sta .v{text-align:center;padding-block:.16rem;border-block-start:1px solid var(--rule);font-weight:600}
 .sta .v.o{color:var(--or);font-weight:800;font-size:1.15rem}
+/* the note keeps its lines while the years play, so the chart above it keeps its size */
+#mn{min-height:2.9em}
 .say{display:block;line-height:1.65;border-inline-start:6px solid var(--or);font-size:.95rem}
 .say b{color:#FFF}

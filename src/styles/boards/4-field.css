@@ -4,7 +4,10 @@ body[data-b="3"] #b3{display:grid;grid-template-columns:minmax(0,67fr) minmax(0,
 #field .dim{opacity:.12}
 .ctx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem 1.6rem;margin-block-start:.35rem;padding-block-start:.4rem;border-block-start:1px solid var(--b20);font-size:var(--s);line-height:1.45}
 .gov{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
-.gov span{font-weight:600}
+.ctx .ss{grid-column:1/-1}
+.gov .t{font-weight:600}
+/* a name with nothing to open: an outline, not a button's fill */
+.gov .no{padding:.05rem .6rem;border-radius:4px;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--b40)}
 .gov button{padding:.05rem .6rem;border-radius:4px;background:var(--t20)}
 .gov button:hover{background:var(--t40)}
 .fig{display:grid;margin-block-start:.2rem}

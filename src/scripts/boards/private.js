@@ -13,6 +13,8 @@ export const TWO = [
   { k: 'p', n: V.n, s: V.s, w: V.w, kw: V.wk, ks: share(V.sk, V.nk) },
 ];
 export const saudis = a => share(a.s, a.n);
+/* a count's change, with its sign */
+export const sg = n => (n > 0 ? '+' : '−') + nf(Math.abs(n));
 
 let built = false;
 export function priv() {
@@ -26,9 +28,10 @@ export function priv() {
       + `<div class="sb" role="img" aria-label="${COUNTS[a.k].n}: ${nf(a.s)} من السعوديين، ${p1(a.w)} منهم نساء، و${nf(a.n - a.s)} من غير السعوديين">${seg(w, 'f')}${seg(a.s - w, 'm')}${seg(a.n - a.s, 'x')}</div>`
       + vs('حصة النساء من السعوديين', a.w, a.kw) + vs('حصة السعوديين من الجميع', saudis(a), a.ks)); }));
   $('#tn').innerHTML = PRIV.note;
-  const E = D.est, W = V.was, sg = n => (n > 0 ? '+' : '−') + nf(Math.abs(n));
+  const E = D.est, W = V.was, grew = (a, b) => ltr(pp(100 * (b / a - 1)) + '%');
   $('#pt').innerHTML = `<div></div><div class="hd">نهاية 2024</div><div class="hd">منتصف 2026</div><div class="hd">الفرق</div>`
-    + [['كل العاملين', W.n, V.n], ['السعوديون', W.s, V.s]].map(([t, a, b]) => `<div class="lb">${t}</div><div class="v">${ltr(nf(a))}</div><div class="v">${ltr(nf(b))}</div><div class="v o">${ltr(sg(b - a))}</div>`).join('');
-  $('#es').innerHTML = num(nf(E.n), 'منشأة بفروعها في سجل الوزارة') + num(nf(E.sme), 'منشأة متناهية الصغر وصغيرة ومتوسطة في حصر «منشآت»');
+    // the third row is what the first two leave: all three are the ministry's own count, so here it may be subtracted
+    + [['كل العاملين', W.n, V.n], ['السعوديون', W.s, V.s], ['غير السعوديين', W.n - W.s, V.n - V.s]].map(([t, a, b]) => `<div class="lb">${t}</div><div class="v">${ltr(nf(a))}</div><div class="v">${ltr(nf(b))}</div><div class="v o">${ltr(sg(b - a))}</div>`).join('');
+  $('#es').innerHTML = num(nf(E.n), `منشأة بفروعها في سجل الوزارة<small>${PRIV.up({ was: nf(E.was.n), y: E.was.y, n: ltr(sg(E.n - E.was.n)), p: grew(E.was.n, E.n), k: grew(E.was.nk, E.nk) })}</small>`) + num(nf(E.sme), 'منشأة متناهية الصغر وصغيرة ومتوسطة في حصر «منشآت»');
   $('#en').innerHTML = PRIV.est; $('#nx').innerHTML = PRIV.next;
 }

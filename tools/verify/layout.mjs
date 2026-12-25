@@ -1,29 +1,30 @@
 // Every board, in every state the controls give it, on the laptop stage, in the embed's sizes, in print and on phones:
 // no chart label on another, no dot under another, nothing outside its card or the screen, no text wider than its box, no sideways
 // scroll, every chart drawn for the size it is shown at, a percent sign on the right side of its number,
-// no text under 12 px on a phone, nothing requested, nothing in the console.
+// no text under 12 px on a phone, no number that could not be worked out, nothing requested, nothing in the console.
 //   node tools/verify/layout.mjs [--part wide|phone] [--new FILE|URL] [--engines chromium,webkit] [--shots DIR] [--self-test]
 // The laptop stage is one drawing scaled to the window, so every state is measured at 1560x900 and the opening at the other
 // sizes; a phone's width changes the drawing, so every state is measured at each width.
-// On board 4 the sheet of events is measured too, and on every board every tooltip.
-// --self-test spoils the page seven ways and passes only when each is caught by the measure made for it.
+// On board 4 the sheet of events is measured too, and on every board every tooltip; on board 1 in each register, where they say other things.
+// --self-test spoils the page nine ways and passes only when each is caught by the measure made for it.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ENGINES, launch, counter, calm, context, opt } from './common.mjs';
+import { ENGINES, launch, counter, calm, context, opt, framed } from './common.mjs';
 
 const SHOTS = opt('shots', ''); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]];
 
-/* the states of each board, reached as a reader reaches them */
+/* the states of each board, reached as a reader reaches them; true: the tooltips there are others than when the board opens, and are measured, at every size */
 const press = (q, i) => p => p.evaluate(([q, i]) => document.querySelectorAll(q)[i].click(), [q, i]);
 const slide = (id, v) => p => p.evaluate(([id, v]) => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); }, [id, v]);
 const yrs = n => Array.from({ length: n }, (_, i) => ['year ' + (i + 1), press('.yrs button', i)]);
+const seek = v => p => p.evaluate(v => { const n = document.querySelector('#dq'); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); }, v);
 const STATES = [
-  [...yrs(10), ['civil service', press('.lens button', 1)], ...yrs(10).map(([n, f]) => ['civil ' + n, f]), ['both registers', press('.lens button', 2)], ...yrs(10).map(([n, f]) => ['both ' + n, f]), ['the private sector', press('.lens button', 3)], ['back to social insurance', press('.lens button', 0)]],
-  [['women', press('.sex button', 1)], ['men', press('.sex button', 2)]],
-  [...yrs(10), ...Array.from({ length: 8 }, (_, i) => ['indicator ' + (i + 1), press('.ind .nm', i)])],
-  [['the sheet of all events', press('#list', 0)], ['the sheet closed', press('#dx', 0)], ['the sheet of a governorate', press('.gov button', 0)], ['closed again', press('#dx', 0)], ['with a figure', press('.kind button', 1)], ['all again', press('.kind button', 0)], ...yrs(11).flatMap(([n, f], i) => [[n, f], [n + ' off', press('.yrs button', i)]]), ['one topic', p => p.selectOption('#topic', 'w')]],
-  [['women +6', slide('aw', 6)], ['women +3300', slide('aw', 3300)], ['every man of 2017', slide('am', 2194)], ['reset', press('#clear', 0)], ['men of 2017', press('#goal button', 6)], ['balanced growth', press('#goal button', 7)], ['in new jobs', press('.jobs button', 1)]],
+  [...yrs(10), ['civil service', press('.lens button', 1), true], ...yrs(10).map(([n, f]) => ['civil ' + n, f]), ['both registers', press('.lens button', 2), true], ...yrs(10).map(([n, f]) => ['both ' + n, f]), ['the private sector', press('.lens button', 3)], ['back to social insurance', press('.lens button', 0)]],
+  [['women', press('.sex button', 1), true], ['men', press('.sex button', 2), true], ['participation, men', press('.view button', 1), true], ['participation, all', press('.sex button', 0), true], ['participation, women', press('.sex button', 1), true], ['the gap again', press('.view button', 0)]],
+  [...yrs(10), ...Array.from({ length: 9 }, (_, i) => ['indicator ' + (i + 1), press('.ind .nm', i)]), ['the ninth indicator', press('.ind .nm', 7)], ...yrs(10).map(([n, f]) => ['the ninth indicator, ' + n, f])],
+  [['the sheet of all events', press('#list', 0)], ['the sheet, four found', seek('قلوة')], ['the sheet, none found', seek('زززز')], ['the sheet closed', press('#dx', 0)], ['the sheet of a governorate', press('.gov button', 0)], ['closed again', press('#dx', 0)], ['with a figure', press('.kind button', 1)], ['all again', press('.kind button', 0)], ...yrs(11).flatMap(([n, f], i) => [[n, f], [n + ' off', press('.yrs button', i)]]), ['one topic', p => p.selectOption('#topic', 'w')]],
+  [['women +6', slide('aw', 6)], ['women +3300', slide('aw', 3300)], ['every man of 2017', slide('am', 2194)], ['reset', press('#clear', 0)], ['men of 2017', press('#goal button', 6)], ['balanced growth', press('#goal button', 7)], ['in new jobs', press('.jobs button', 1)], ['the ladder of Saudis, balanced growth in new jobs', press('.by button', 1)], ['the same in jobs that exist', press('.jobs button', 0)], ['the ladder of Saudis, both sliders at their end', slide('aw', 3300)], ['the women\'s ladder again', press('#clear', 0)], ['the ladder of Saudis', press('.by button', 1)]],
 ];
 
 const MEASURE = phone => {
@@ -46,12 +47,14 @@ const MEASURE = phone => {
     'a ring that cannot be seen': (rings => rings.flatMap(g => { const r = g.getBoundingClientRect(), after = [...g.ownerSVGElement.querySelectorAll('text,line,path,circle:not(.ring):not(.dot)')].filter(n => { const q = n.tagName === 'text' ? (t => ({ left: t.left, right: t.right, top: t.top + .28 * t.height, bottom: t.bottom - .28 * t.height }))(n.getBoundingClientRect()) : n.getBoundingClientRect(), x = Math.min(r.right, q.right) - Math.max(r.left, q.left), y = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); return x > K && y > K && (n.tagName === 'text' || g.compareDocumentPosition(n) & 4); }); return after.map(n => 'under ' + (name(n) || n.tagName)); }))([...b.querySelectorAll('.ring')]),
     'drawn for another size': [...b.querySelectorAll('svg[viewBox]')].filter(seen).filter(s => { const v = s.viewBox.baseVal, r = s.getBoundingClientRect(); return Math.abs(v.width - r.width / K) > 2 || Math.abs(v.height - r.height / K) > 2; }).map(s => `#${s.id} drawn ${Math.round(s.viewBox.baseVal.width)}x${Math.round(s.viewBox.baseVal.height)}, shown ${Math.round(s.getBoundingClientRect().width / K)}x${Math.round(s.getBoundingClientRect().height / K)}`),
     'the percent sign on the left of its number': words.filter(n => !svg(n)).flatMap(n => [...n.childNodes].filter(t => t.nodeType === 3).flatMap(t => [...t.data.matchAll(/[\d.]+%/g)].filter(m => { const at = i => { const g = document.createRange(); g.setStart(t, i); g.setEnd(t, i + 1); return g.getBoundingClientRect(); }, d = at(m.index), q = at(m.index + m[0].length - 1); return d.width && Math.abs(d.top - q.top) < 4 && q.left < d.left; }).map(m => m[0]))),
+    'a number that is not one': words.filter(n => [...n.childNodes].some(t => t.nodeType === 3 && /NaN|undefined|Infinity/.test(t.data))).map(n => `${name(n.parentElement)}: ${name(n)}`),
     // check() is also true when no face has the name: so the faces themselves must be there and loaded, and every word must ask for them
-    'a font other than the ministry face': [...new Set([...words, ...document.querySelectorAll('select')].map(n => getComputedStyle(n)).filter(s => parseFloat(s.fontSize)).map(s => [s.fontFamily.split(',')[0].replace(/["']/g, ''), s.fontWeight].join(' ')))].filter(w => ![...document.fonts].some(f => f.status === 'loaded' && f.family.replace(/["']/g, '') + ' ' + f.weight === w)),
+    'a font other than the ministry face': [...new Set([...words, ...document.querySelectorAll('select,input[type=search]')].map(n => getComputedStyle(n)).filter(s => parseFloat(s.fontSize)).map(s => [s.fontFamily.split(',')[0].replace(/["']/g, ''), s.fontWeight].join(' ')))].filter(w => ![...document.fonts].some(f => f.status === 'loaded' && f.family.replace(/["']/g, '') + ' ' + f.weight === w)),
   };
   if (phone) Object.assign(out, {
     'outside the screen': all.filter(n => (!svg(n) || n.tagName === 'text')).filter(n => { const r = n.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).map(name),
     'under 12 px': words.filter(n => { const z = parseFloat(getComputedStyle(n).fontSize); /* 0: the play button's words give way to its icon */ return z && z < 12; }).map(name),
+    'a field that makes Safari enlarge the page': [...document.querySelectorAll('select,input:not([type=range])')].filter(seen).filter(n => parseFloat(getComputedStyle(n).fontSize) < 16).map(name),
     'too small to press': [...document.querySelectorAll('button,select,input')].filter(seen).filter(n => { const r = n.getBoundingClientRect(); return r.height < 24 || r.width < 24; }).map(name),
     'tabs out of view': [...document.querySelectorAll('nav button')].filter(n => { const r = n.getBoundingClientRect(); return r.left < 0 || r.right > W; }).map(name),
   }); else { const f = document.querySelector('.foot').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(), t = document.querySelector('.head').getBoundingClientRect(), k = document.querySelector('.kpi').getBoundingClientRect(), h = document.querySelector('.head p').getBoundingClientRect();
@@ -64,7 +67,7 @@ const TIPS = () => {
   const t = document.querySelector('#tip'), b = document.querySelector('#b' + document.body.dataset.b), bad = []; let n = 0; const Y = scrollY;
   for (const g of b.querySelectorAll('[aria-label]')) { if (!g.isConnected || !g.getBoundingClientRect().width) continue; if (document.body.scrollHeight > innerHeight + 2) g.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = g.getBoundingClientRect(), o = { pointerType: 'mouse', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
     g.dispatchEvent(new PointerEvent('pointerenter', o)); if (getComputedStyle(t).display === 'none') continue; n++;
-    const q = t.getBoundingClientRect(), z = Math.min(...[t, ...t.querySelectorAll('*')].map(m => parseFloat(getComputedStyle(m).fontSize))), why = [z < 12 && innerWidth !== 1366 && innerWidth !== 1200 ? z + ' px' : '', q.left < 0 || q.right > innerWidth + 1 || q.top < 0 || q.bottom > innerHeight + 1 ? 'outside the window' : '', t.scrollWidth > t.clientWidth + 1 ? 'wider than its box' : ''].filter(Boolean); if (why.length) bad.push(`${why.join(', ')} («${t.textContent.slice(0, 30)}»)`);
+    const q = t.getBoundingClientRect(), z = Math.min(...[t, ...t.querySelectorAll('*')].map(m => parseFloat(getComputedStyle(m).fontSize))), why = [z < 12 && innerWidth !== 1366 && innerWidth !== 1200 ? z + ' px' : '', q.left < 0 || q.right > innerWidth + 1 || q.top < 0 || q.bottom > innerHeight + 1 ? 'outside the window' : '', t.scrollWidth > t.clientWidth + 1 ? 'wider than its box' : '', /NaN|undefined|Infinity/.test(t.textContent) ? 'a number that is not one' : ''].filter(Boolean); if (why.length) bad.push(`${why.join(', ')} («${t.textContent.slice(0, 30)}»)`);
     g.dispatchEvent(new PointerEvent('pointerleave', o)); }
   scrollTo({ top: Y, behavior: 'instant' }); return { n, bad: bad.length ? [`a tooltip: ${[...new Set(bad)].slice(0, 3).join(' | ')} … ${bad.length} of ${n}`] : [] };
 };
@@ -72,25 +75,26 @@ const TIPS = () => {
 const c = counter();
 const PART = opt('part', '');
 async function sweep(browser, tag, size, touch, spoil) {
-  const { ctx, at, log } = await context(browser, size, { touch }), found = [];
+  const found = [], log = [];
   // one page at a time in each window: the browser slows the drawing of a tab that is not in front
-  for (const n of [0, 1, 2, 3, 4]) {
-    const p = await at(n + 1); if (spoil) await spoil(p);
-    for (const [state, f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !touch && size[0] !== 1560 ? [] : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, touch), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (!f) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
+  for (const n of [0, 1, 2, 3, 4]) await framed(`${tag} ${size.join('x')} board ${n + 1}`, async () => {
+    const { ctx, at, log: said } = await context(browser, size, { touch }), p = await at(n + 1); if (spoil) await spoil(p);
+    for (const [state, f, tips = !f] of [['as it opens', null], ...(spoil ? n === 3 && touch ? STATES[3].slice(0, 1) : [] : !touch && size[0] !== 1560 ? STATES[n].filter(s => s[2]) : STATES[n])]) { if (f) { await f(p); await calm(p); } const m = await p.evaluate(MEASURE, touch), who = `${tag} ${size.join('x')} board ${n + 1}, ${state}`; if (spoil) found.push(...m); else c.check(!m.length, who, m.join('\n        ')); if (tips) { const t = await p.evaluate(TIPS); if (spoil) found.push(...t.bad); else c.check((t.n > 0 || n === 4 /* board 5 says everything in words */) && !t.bad.length, `${who}, its ${t.n} tooltips`, t.bad.join()); await calm(p); } if (SHOTS && !f) await p.screenshot({ path: join(SHOTS, `${tag}-${size[0]}-${n + 1}.png`) }); }
     // a board is mostly reached by its tab, not by its address: the first time it is drawn, its texts are not there yet
     if (!spoil && [1560, 390].includes(size[0])) { const q = await at(n === 2 ? 5 : 3); await press('nav button', n)(q); await calm(q); const m = await q.evaluate(MEASURE, touch); c.check(!m.length, `${tag} ${size.join('x')} board ${n + 1}, by its tab`, m.join('\n        ')); await q.close(); await p.bringToFront(); }
     if (!touch && !spoil && size[0] === 1560) { await p.emulateMedia({ media: 'print' }); await calm(p); const m = await p.evaluate(MEASURE, false); c.check(!m.length, `${tag} board ${n + 1}, in print`, m.join('\n        ')); }
-    await p.close();
-  }
+    log.push(...said); await ctx.close();
+  });
   if (!spoil) c.check(!log.length, `${tag} ${size.join('x')}: no console errors, no outside requests`, log.join(' | '));
-  await ctx.close(); return found;
+  return found;
 }
 
 for (const e of ENGINES) {
   const browser = await launch(e);
   if (process.argv.includes('--self-test')) {
     const css = t => p => p.addStyleTag({ content: t }), SPOIL = { 'a label moved onto another': ['chart labels on one another', p => p.evaluate(() => { document.querySelectorAll('.board svg').forEach(s => { const [a, b] = s.querySelectorAll('text'); if (a && b) ['x', 'y'].forEach(k => a.setAttribute(k, b.getAttribute(k))); }); })], 'a headline too long for its box': ['wider than its box', p => p.evaluate(() => { document.querySelectorAll('.board h2').forEach(n => { n.style.whiteSpace = 'nowrap'; n.textContent = n.textContent.repeat(9); }); })], 'text pushed out of its card': ['outside its card', p => p.evaluate(() => { document.querySelectorAll('.card').forEach(n => { n.style.height = '6rem'; }); })],
-      'the face under another name': ['a font other than the ministry face', p => p.evaluate(() => { for (const f of [...document.fonts]) f.family = 'HRSD Gow'; })], 'the sheet of events in tiny letters': ['under 12 px', css('dialog li p{font-size:8px!important}'), true], 'the sheet of events wider than the screen': ['sideways scroll', css('dialog li p{white-space:nowrap}'), true], 'a tooltip in tiny letters': ['a tooltip', css('#tip{font-size:7px!important}'), true] };
+      /* the value the headline numbers cannot miss: they stay right without it */ "the Kingdom's employment ratio lost from the data": ['a number that is not one', async p => { await p.addInitScript(() => { const read = JSON.parse; JSON.parse = (...a) => { const d = read(...a); if (d?.ek) d.ek.t = d.ek.t.map(() => null); return d; }; }); await p.reload(); await p.waitForFunction(() => document.querySelector('.kpi')?.childElementCount > 0); if (await p.evaluate(() => document.body.dataset.b) === '2') await press('.ind .nm', 7)(p); await calm(p); }],
+      'the face under another name': ['a font other than the ministry face', p => p.evaluate(() => { for (const f of [...document.fonts]) f.family = 'HRSD Gow'; })], 'the sheet of events in tiny letters': ['under 12 px', css('dialog li p{font-size:8px!important}'), true], 'a search field in small letters': ['a field that makes Safari enlarge the page', css('#dq{font-size:14px!important}'), true], 'the sheet of events wider than the screen': ['sideways scroll', css('dialog li p{white-space:nowrap}'), true], 'a tooltip in tiny letters': ['a tooltip', css('#tip{font-size:7px!important}'), true] };
     // a fault counts as caught only by the measure made for it: another one that happens to notice does not prove it alive
     await Promise.all([...Object.entries(SPOIL).map(async ([k, [by, f, touch = false]]) => { const m = await sweep(browser, e, touch ? [390, 664] : [1560, 900], touch, f); c.check(m.some(x => x.startsWith(by + ':')), `self-test: «${k}» was not caught as «${by}»`, m.slice(0, 2).join(' | ')); }),
       ...[false, true].map(async touch => { const m = await sweep(browser, e, touch ? [390, 664] : [1560, 900], touch, async () => {}); c.check(!m.length, `self-test: the untouched ${touch ? 'phone' : 'laptop'} page is clean`, m.join(' | ')); })]);

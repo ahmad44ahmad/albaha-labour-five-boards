@@ -1,8 +1,13 @@
 /* 5 */
 body[data-b="4"] #b4{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
-#b4 .big{background:var(--navy);color:#FFF;--ink:#FFF;--mut:var(--b20);--rule:var(--navy3)}
+#b4 .big{background:var(--navy);color:#FFF;--ink:#FFF;--mut:var(--b20);--rule:var(--navy3);--ctl:var(--navy2)}
 #b4 .side{grid-template-rows:auto minmax(0,1fr)}
-#b4 .big h2{margin-block-start:.7rem;padding-block-start:.7rem;border-block-start:1px solid var(--navy3)}
+#b4 .big h2{margin-block-start:.35rem}
+#b4 .lt{align-items:center;margin-block-start:.7rem;padding-block-start:.7rem;border-block-start:1px solid var(--navy3)}
+.by{font-size:var(--s);flex:none}
+.by button{padding-block:.15rem}
+/* its place is kept on the other ladder, so that nothing moves when the ladder is changed */
+#b4 .big:not(.s) #ck{visibility:hidden}
 .sl{padding-block:.15rem .35rem}
 .sl label{display:flex;justify-content:space-between;align-items:baseline}
 .sl output{font-size:1.7rem;font-weight:800;line-height:1.2;color:var(--or)}
@@ -23,6 +28,10 @@ body[data-b="4"] #b4{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,
 .cl .me .bar{height:1.1rem}
 .cl .me .bar i{background:var(--or)}
 .cl .v{text-align:end}
+/* the Kingdom's average, over the column of the bars: the padding is the columns and gaps of .cl .l on either side of it (phone.css has its own) */
+.cl .ln{display:none;position:absolute;inset:0;z-index:2;padding-inline:11.6rem 4.5rem;pointer-events:none}
+.s .cl .ln{display:block}
+.cl .ln i{position:relative;display:block;width:2px;height:100%;margin-inline-start:-1px;background:#FFF}
 .sq{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:2px;margin-block:.5rem .4rem}
 .sq i{aspect-ratio:1;border-radius:2px;background:var(--b20)}
 .sq i.o{background:var(--or);box-shadow:0 0 0 2px var(--or)}

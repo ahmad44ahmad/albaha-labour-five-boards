@@ -5,9 +5,9 @@ import { $, el, R, S, T, box, narrow, spread } from '../core/dom.js';
 import { C } from '../core/palette.js';
 import { BA, KSA } from '../core/stats.js';
 import { p1, r1, nf, ltr, ORD } from '../core/format.js';
-import { hov, act, tipHtml } from '../tooltip.js';
-import { priv } from './private.js';
-import { LENS, ODD } from '../../data/copy.js';
+import { hov, act, keys, tipHtml } from '../tooltip.js';
+import { priv, sg } from './private.js';
+import { LENS, ODD, HELD, MW } from '../../data/copy.js';
 
 const N = X.Q + 1, qn = j => { const [y, q] = D.aq[j].split('-Q'); return `الربع ${['', 'الأول', 'الثاني', 'الثالث', 'الرابع'][q]} ${y}`; };
 export const quarter = qn;
@@ -38,6 +38,13 @@ function lines() {
     const name = ks ? 'المملكة' : D.reg[d.i].replace('المنطقة ', ''), g = S(s, 'g', {}); T(g, hx - 1.2 * f, d.ly, ks ? name : `${d.r}. ${name}`, { at: 'left', s: me ? (slim ? 15 : 1.25 * f) : slim ? 12 : .86 * f, w: me ? 800 : ks ? 600 : 400, c, halo: C.navy2 }); hov(g, tipHtml(name, `${ltr(p1(d.v))} في ${qn(st.q)}${k !== 'c' && X.odd(d.i, st.q) ? ODD.tip : ''}`)); });
 }
 
+/* what each register's counts came to at the last quarter */
+const all = (k, q) => X.n(k, 'f', BA, q) + X.n(k, 'm', BA, q);
+const CAME = {
+  g: () => { const n = (s, q) => X.n('g', s, BA, q), t = X.peak(q => n('f', q)), Q = X.Q; return MW.g({ q: qn(t), f0: nf(n('f', t)), f1: nf(n('f', Q)), df: ltr(sg(n('f', Q) - n('f', t))), m0: nf(n('m', t)), m1: nf(n('m', Q)), dm: ltr(sg(n('m', Q) - n('m', t))), s: ltr(p1(X.share('g', BA, Q))) }); },
+  c: () => { const a = all('c', X.Q - 1), b = all('c', X.Q); return MW.c({ d: nf(a - b), a: nf(a), b: nf(b), n: nf(D.term.n), early: nf(D.term.early) }); },
+  t: () => { const t = X.peak(q => all('t', q)); return MW.t({ q: qn(t), a: nf(all('t', t)), b: nf(all('t', X.Q)) }); },
+};
 function counts() {
   const s = $('#mw'), [w, h] = box(s), slim = narrow(), f = slim ? 13 : R(), k = st.lens, pr = 3.4 * f, pl = 3.4 * f, top = 1.3 * f, bot = h - 1.5 * f, v = (x, j) => X.n(k, x, BA, j);
   const mx = Math.max(...D.aq.flatMap((_, j) => [v('f', j), v('m', j)])), x = j => w - pr - (w - pr - pl) * j / (N - 1), y = n => bot - (bot - top) * n / mx;
@@ -47,6 +54,15 @@ function counts() {
   });
   [[0, 'right', pr], [st.q, 'left', pl]].forEach(([j, at], n) => { if (n && st.q < 6) return; const it = spread(['f', 'm'].map(sx => ({ sx, y: y(v(sx, j)) })), 1.2 * f, top, bot); it.forEach(d => T(s, x(j) + (n ? -1 : 1) * .5 * f, d.ly, nf(v(d.sx, j)), { at, w: 800, c: d.sx === 'f' ? C.or : C.t40 })); });
   [0, st.q].forEach((j, n) => { if (!n || j > 8) T(s, x(j), h - .5 * f, D.aq[j].slice(0, 4), { c: C.b20 }); });
+  // one target over the whole drawing. Nothing of 2026 is said on a chart that has been drawn to an earlier quarter
+  const hit = S(s, 'rect', { x: 0, y: 0, width: w, height: h, fill: 'transparent' }), t = MW.n({ f: nf(v('f', st.q)), m: nf(v('m', st.q)) }) + (st.q === X.Q ? ' ' + CAME[k]() : ''); hov(hit, tipHtml(qn(st.q), t)); keys(hit, qn(st.q) + '، ' + t);
+}
+
+/* the note under the counts, for the quarter on screen: the share had the men stayed as many as in early 2017 */
+function note(k, q) {
+  if (!q) return HELD.start(qn(0));
+  const { v, rank, turns } = X.held(k, q), place = r => r === 13 ? HELD.last : ORD[r], now = q === X.Q, s = i => X.share(k, i, q);
+  return HELD[now ? 'now' : 'past']({ q: qn(q), a: ltr(now ? Math.round(v) + '%' : p1(v)), b: ltr(p1(s(BA))), over: v >= s(KSA), at: place(rank), was: place(X.rank(s)), turns: turns.map(i => D.reg[i]) });
 }
 
 const STA = [['2017-Q1', 'مطلع 2017'], ['2019-Q4', 'نهاية 2019'], ['2020-Q4', 'نهاية 2020'], ['2025-Q4', 'نهاية 2025'], ['2026-Q2', 'منتصف 2026']];
@@ -57,12 +73,12 @@ function stations() {
 
 export function race() {
   $('#b0').classList.toggle('p', st.lens === 'p'); if (st.lens === 'p') return priv();
-  const k = st.lens, a = D.aq.indexOf('2019-Q4'), b = D.aq.indexOf('2020-Q4'), up = i => 100 * (X.n(k, 'f', i, b) / X.n(k, 'f', i, a) - 1), since = i => 100 * (X.n(k, 'f', i, X.Q) / X.n(k, 'f', i, 0) - 1), F = X.n(k, 'f', BA, X.Q), M0 = X.n(k, 'm', BA, 0), s = i => X.share(k, i, X.Q);
-  // the share if the men had stayed as many as in early 2017, and where it would put the region; and both sexes' total since then
-  const held = 100 * F / (F + M0), hr = 1 + X.P.filter(i => i !== BA && s(i) > held).length, sum = (i, q) => X.n(k, 'f', i, q) + X.n(k, 'm', i, q), ch = i => 100 * (sum(i, X.Q) / sum(i, 0) - 1), fell = X.P.filter(i => ch(i) < 0);
+  const k = st.lens, a = D.aq.indexOf('2019-Q4'), b = D.aq.indexOf('2020-Q4'), up = i => 100 * (X.n(k, 'f', i, b) / X.n(k, 'f', i, a) - 1), since = i => 100 * (X.n(k, 'f', i, X.Q) / X.n(k, 'f', i, 0) - 1), s = i => X.share(k, i, X.Q);
+  // both sexes' total since early 2017
+  const sum = (i, q) => X.n(k, 'f', i, q) + X.n(k, 'm', i, q), ch = i => 100 * (sum(i, X.Q) / sum(i, 0) - 1), fell = X.P.filter(i => ch(i) < 0);
   $('#rh').textContent = 'حصة النساء من السعوديين: ' + LENS[k].n;
   stations();
-  $('#mn').innerHTML = `الحصة ترتفع أيضاً حين ينقص الرجال. لو بقي عددهم كما كان في مطلع 2017 لبلغت حصة النساء اليوم ${ltr(Math.round(held) + '%')}، ${held < s(KSA) ? 'دون' : 'فوق'} متوسط المملكة، ولكانت الباحة ${ORD[hr]} لا ${ORD[X.rank(s)]}.`;
+  $('#mn').innerHTML = note(k, st.q);
   $('#say').innerHTML = k === 'g' ? `<b>في سنة الجائحة</b> زاد عدد المشتركات ${ltr(r1(up(BA)) + '%')}، وفي المملكة ${ltr(r1(up(KSA)) + '%')}. <b>ومنذ مطلع 2017</b> زاد ${ltr(Math.round(since(BA)) + '%')}، وفي المملكة ${ltr(Math.round(since(KSA)) + '%')}. <b>وفي القطاع الخاص وحده</b>، بعدّ الوزارة في منتصف 2026، حصتهن ${ltr(p1(D.priv.w))}، وفي المملكة ${ltr(p1(D.priv.wk))}.`
     : k === 'c' ? `الثابت هنا هو الترتيب: <b>الباحة في المرتبة الثانية بعد عسير</b> في كل ربع من ${N} ربعاً، وارتفعت الحصة من ${ltr(p1(X.share(k, BA, 0)))} إلى ${ltr(p1(s(BA)))}.`
     : `زاد عدد السعوديات المسجلات ${ltr(nf(X.n('t', 'f', BA, X.Q) - X.n('t', 'f', BA, 0)))} منذ مطلع 2017، ونقص الرجال ${ltr(nf(X.n('t', 'm', BA, 0) - X.n('t', 'm', BA, X.Q)))}، فنقص مجموع السعوديين المسجلين ${ltr(p1(-ch(BA)))}، وزاد في المملكة ${ltr(p1(ch(KSA)))}${fell.length === 1 ? ': الباحة وحدها بين المناطق نقص مجموعها' : ''}. <b>عودة الرجال هي الجبل التالي.</b>`;

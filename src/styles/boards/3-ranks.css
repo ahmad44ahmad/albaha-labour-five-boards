@@ -2,7 +2,7 @@
 body[data-b="2"] #b2{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
 #b2 .side{grid-template-rows:minmax(0,1fr) auto}
 #b2 .card{box-shadow:inset 0 3px 0 var(--teal)}
-.ind{flex:1;display:grid;grid-template-rows:auto repeat(4,minmax(0,1fr)) auto repeat(4,minmax(0,1fr));min-height:0;margin-block-start:.3rem}
+.ind{flex:1;display:grid;grid-template-rows:auto repeat(4,minmax(0,1fr)) auto repeat(5,minmax(0,1fr));min-height:0;margin-block-start:.3rem}
 .ind .gr{font-weight:800;color:var(--teal);padding-block:.25rem .1rem;border-block-end:2px solid var(--teal)}
 .ind .gr.nx{color:var(--navy);border-color:var(--navy);padding-block-start:.7rem}
 .ind .r{display:grid;grid-template-columns:15rem minmax(0,1fr) 4rem 5.2rem;gap:.9rem;align-items:center;border-block-end:1px solid var(--line);padding-inline:.4rem;border-radius:4px}
@@ -16,6 +16,11 @@ body[data-b="2"] #b2{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,
 .ind .tk i{position:absolute;inset-block-start:50%;width:.8rem;height:.8rem;margin-block-start:-.4rem;margin-inline-start:-.4rem;border-radius:50%;background:var(--b40);opacity:.75;transition:inset-inline-start .9s ease-in-out}
 .ind .tk i.me{width:1.35rem;height:1.35rem;margin-block-start:-.675rem;margin-inline-start:-.675rem;background:var(--or);opacity:1;box-shadow:0 0 0 2px #FFF;z-index:2}
 .ind .tk i.k{width:.25rem;height:1.5rem;margin-block-start:-.75rem;margin-inline-start:-.125rem;border-radius:2px;background:var(--navy);opacity:1;z-index:1}
+/* a year before the source has the indicator: words in the place of the dots, and of the ladder */
+.ind .na{display:none;font-size:var(--s);line-height:1.5rem;color:var(--fg2)}
+.ind .none .na{display:block}
+.ind .none .tk::before,.ind .none .tk i{display:none}
+.lad .na{grid-row:1/-1;color:var(--fg2)}
 /* a value the source itself contradicts: an open dot, a hatched bar */
 .ind .tk i.odd{background:#FFF;box-shadow:inset 0 0 0 2px var(--b60)}
 .lad .odd .bar i{background:repeating-linear-gradient(115deg,var(--b20) 0 3px,#FFF 3px 6px)}

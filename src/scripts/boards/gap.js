@@ -1,12 +1,12 @@
 /* board 2, the gap: Saudi unemployment in Al-Baha and the Kingdom, yearly averages, cut where the method changed */
 import { D, X, YS } from '../core/data.js';
 import { st } from '../core/state.js';
-import { $, el, R, S, T, box, narrow } from '../core/dom.js';
+import { $, $$, el, R, S, T, box, narrow } from '../core/dom.js';
 import { C } from '../core/palette.js';
 import { BA, KSA } from '../core/stats.js';
 import { p1, pp, ltr } from '../core/format.js';
 import { hov, keys, tipHtml } from '../tooltip.js';
-import { SEX, L4, EPQ } from '../../data/copy.js';
+import { SEX, L4, EPQ, VIEW, PART } from '../../data/copy.js';
 
 /* the spans estimated one way: a line never joins two of them. The Kingdom's rates were re-estimated on the census of 2022 from
    2021 on; the regional table holds the first-published rates until 2022 (its own total row says so) */
@@ -14,7 +14,9 @@ const SPAN = { k: [[2016, 2020], [2021, 2024], [2025, 2026]], a: [[2016, 2020], 
 const yn = y => y === 2026 ? L4 : 'متوسط ' + y;
 /* the quarters behind a year's point, in the tooltip: the reader sees how far they stand from their average */
 const LAST = D.sq.length - 1, one = (i, j) => i === KSA ? D.uk[st.sex][j] : D.u[st.sex][BA][j];
-const parts = y => y < 2026 ? `. أرباع الباحة: ${X.at(D.sq, y).map(j => ltr(p1(one(BA, j)))).join('، ')}` : `. ${[LAST - 1, LAST].map((j, i) => `${['الربع الأول', 'والربع الثاني'][i]} 2026: ${ltr(p1(one(BA, j)))}، والمملكة ${ltr(p1(one(KSA, j)))}`).join('. ')}`;
+/* the year's highest quarter, or quarters, by name: 2016 starts from its second */
+const NTH = ['الأول', 'الثاني', 'الثالث', 'الرابع'], highest = js => { const mx = Math.max(...js.map(j => one(BA, j))); return PART.top(js.filter(j => one(BA, j) === mx).map(j => NTH[D.sq[j].at(-1) - 1])); };
+const parts = y => y < 2026 ? `. أرباع الباحة: ${X.at(D.sq, y).map(j => ltr(p1(one(BA, j)))).join('، ')}${highest(X.at(D.sq, y))}` : `. ${[LAST - 1, LAST].map((j, i) => `${['الربع الأول', 'والربع الثاني'][i]} 2026: ${ltr(p1(one(BA, j)))}، والمملكة ${ltr(p1(one(KSA, j)))}`).join('. ')}`;
 export const both = y => { const a = X.rate('u', st.sex, BA, y), k = X.rate('u', st.sex, KSA, y); return { a, k, d: a - k }; };
 
 function chart() {
@@ -45,13 +47,28 @@ function diff() {
   S(s, 'line', { x1: 0, x2: w, y1: Y(0), y2: Y(0), stroke: C.navy, 'stroke-width': 1.5 });
 }
 
+/* the same card's other view: participation in Al-Baha and the Kingdom, cut where the lines of unemployment are cut */
+const rate = (i, y) => X.rate('p', st.sex, i, y);
+function part() {
+  const s = $('#diff'), [w, h] = box(s), slim = narrow(), f = slim ? 13 : R(), fs = slim ? 12 : .86 * f, cw = w / 11, x = y => w - cw * (y - 2016 + .5), v = Object.fromEntries(YS.map(y => [y, { a: rate(BA, y), k: rate(KSA, y) }])), vs = YS.flatMap(y => [v[y].a, v[y].k]), hi = Math.max(...vs), lo = Math.min(...vs), top = 1.7 * f, bot = h - 3.1 * f, Y = n => bot - (bot - top) * (n - lo) / (hi - lo);
+  CUT.forEach(([y]) => { const c = x(y) + cw / 2; S(s, 'line', { class: 'cut', x1: c, x2: c, y1: 0, y2: h - 1.5 * f, stroke: C.b60, 'stroke-dasharray': '3 4' }); });
+  [['k', C.navy, 2], ['a', C.or, 3]].forEach(([k, c, sw]) => SPAN[k].forEach(([a, b]) => { S(s, 'path', { class: k, d: 'M' + YS.filter(y => y >= a && y <= b).map(y => x(y) + ' ' + Y(v[y][k])).join('L'), fill: 'none', stroke: c, 'stroke-width': sw, 'stroke-linejoin': 'round' }); }));
+  YS.forEach(y => { const { a, k } = v[y], up = a >= k ? -1 : 1, last = y === 2026, js = last ? D.sq.map((_, j) => j).slice(-4) : X.at(D.sq, y), q = js.map(j => D.p[st.sex][BA][j]).filter(n => n !== null), dig = n => p1(n).replace('%', '');
+    [[k, C.navy, 3.5], [a, C.or, 4.5]].forEach(([n, c, r]) => S(s, 'circle', { cx: x(y), cy: Y(n), r: slim ? r - 1 : r, fill: c }));
+    T(s, x(y), Y(a) + up * f, dig(a), { w: 800, s: slim ? 12 : .95 * f, halo: C.soft }); T(s, x(y), Y(k) - up * f, dig(k), { c: 'var(--mut)', s: fs, halo: C.soft }); T(s, x(y), h - .6 * f, slim || cw < 2.6 * f ? String(y).slice(2) : String(y), { c: 'var(--mut)', s: slim ? 12 : .82 * f });
+    const hit = S(s, 'rect', { x: x(y) - cw / 2, y: 0, width: cw, height: h, fill: 'transparent' }), n = yn(y) + (q.length < js.length ? PART.half : ''), t = PART.y({ a: ltr(p1(a)), k: ltr(p1(k)), last, q: q.map(n => ltr(p1(n))) }); hov(hit, tipHtml(n, t)); keys(hit, n + '، ' + t); });
+}
+
 export function gap() {
   $('#gh').textContent = 'معدل بطالة ' + SEX[st.sex].of + ': متوسط كل سنة، و2026 آخر أربعة أرباع';
-  const p = (i, y) => X.rate('p', st.sex, i, y), cell = (c, t) => el('div', c, t);
-  $('#pr').replaceChildren(cell('', ''), ...[2019, 2022, 2026].map(y => cell('hd', y === 2026 ? 'آخر 4 أرباع' : String(y))), cell('lb', 'المشاركة في الباحة'), ...[2019, 2022, 2026].map(y => cell('v o', ltr(p1(p(BA, y))))), cell('lb', 'المشاركة في المملكة'), ...[2019, 2022, 2026].map(y => cell('v', ltr(p1(p(KSA, y))))));
+  const V = VIEW[st.view]; $('#dh').textContent = V.h(SEX[st.sex].of); $('#dn').textContent = V.p; $('#dk').style.display = st.view === 'p' ? '' : 'none'; $('#diff').setAttribute('aria-label', V.a);
+  const cell = (c, t) => el('div', c, t);
+  $('#pr').replaceChildren(cell('', ''), ...[2019, 2022, 2026].map(y => cell('hd', y === 2026 ? 'آخر 4 أرباع' : String(y))), cell('lb', 'المشاركة في الباحة'), ...[2019, 2022, 2026].map(y => cell('v o', ltr(p1(rate(BA, y))))), cell('lb', 'المشاركة في المملكة'), ...[2019, 2022, 2026].map(y => cell('v', ltr(p1(rate(KSA, y))))));
   // employed out of all Saudis: the same quarter for both, then the latest
   $('#ep').replaceChildren(cell('hd', SEX[st.sex].emp), ...EPQ.map(([, n]) => cell('hd', n)), cell('lb', 'الباحة'), ...EPQ.map(([q]) => cell('v o', ltr(p1(X.emp(st.sex, BA, q))))), cell('lb', 'المملكة'), ...EPQ.map(([q]) => cell('v', ltr(p1(X.emp(st.sex, KSA, q))))));
+  // each quarter's place, on Al-Baha's own number
+  EPQ.forEach(([q, n], j) => { const c = $$('#ep .v.o')[j], e = i => X.emp(st.sex, i, q), t = PART.ep({ n: SEX[st.sex].emp, a: ltr(p1(e(BA))), k: ltr(p1(e(KSA))), r: X.rank(e) }); hov(c, tipHtml(n, t)); keys(c, n + '، ' + t); });
   $('#pn').innerHTML = 'المشاركة نسبة من يعمل أو يبحث عن عمل. وقد تنخفض البطالة لأن الباحثين قلّوا، لا لأن العاملين زادوا، ولهذا تُقرأ النسب معاً: رفع المشاركة هو الخطوة التالية.';
   // the charts last: they take the size that the words beside them leave
-  chart(); diff();
+  chart(); (st.view === 'p' ? part : diff)();
 }

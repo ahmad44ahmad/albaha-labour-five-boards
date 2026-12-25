@@ -4,11 +4,12 @@ import { BA, KSA } from './core/stats.js';
 import { st, F, allYears, hooks, set } from './core/state.js';
 import { $, $$, el, narrow } from './core/dom.js';
 import { p1, pp, nf, cnt, bd } from './core/format.js';
+import { frame, whenSeen } from './core/frame.js';
 import { open } from './evidence.js';
-import { B, FT, LENS, SEX, JOBS, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
+import { B, FT, LENS, SEX, VIEW, JOBS, LADDER, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
 import { race, quarter } from './boards/race.js';
 import { gap, both } from './boards/gap.js';
-import { ranks, rankOf, start, unranked, yname } from './boards/ranks.js';
+import { ranks, rankOf, start, missing, unranked, yname } from './boards/ranks.js';
 import { field } from './boards/field.js';
 import { weight, result } from './boards/weight.js';
 import { TWO, saudis } from './boards/private.js';
@@ -16,18 +17,20 @@ import { TWO, saudis } from './boards/private.js';
 const DRAW = [race, gap, ranks, field, weight];
 const PLAY = 'تشغيل السنوات', STOP = 'إيقاف';
 let timer = 0, grown = false;
+/* on a phone: wait calls off a start that waits for the page to arrive; unwatch ends the watch for the opening */
+let wait = null, unwatch = null;
 /* the private sector's count has two dates, not a line of quarters: that view has no years and nothing to play */
 const timeless = () => ![0, 2, 3].includes(st.b) || st.b === 0 && st.lens === 'p';
-const stop = () => { clearInterval(timer); timer = 0; st.run = false; $('#play').textContent = PLAY; $('#play').classList.remove('run'); $('.kpi').removeAttribute('aria-busy'); };
+const stop = () => { clearInterval(timer); timer = 0; wait?.(); wait = null; st.run = false; $('#play').textContent = PLAY; $('#play').classList.remove('run'); $('.kpi').removeAttribute('aria-busy'); };
 const desc = () => [st.k === 'n' && KINDS[1][1], st.t && D.topics[st.t], st.y0 === st.y1 ? st.y0 : allYears() ? '' : 'من ' + st.y0 + ' إلى ' + st.y1].filter(Boolean).join('، ') || ALL_EVENTS;
 
 /* each board's headline numbers: [value, label, orange] */
 const KPI = [
   () => { if (st.lens === 'p') { const a = TWO[1]; return [[p1(a.w), 'حصة النساء في الباحة', 1], [p1(a.kw), 'في المملكة'], [p1(saudis(a)), 'السعوديون من العاملين'], [nf(a.s), 'عدد السعوديين']]; } const k = st.lens, q = st.q; return [[p1(X.share(k, BA, q)), 'حصة النساء في الباحة', 1], [p1(X.share(k, KSA, q)), 'في المملكة'], [X.rank(i => X.share(k, i, q)), 'المرتبة من 13'], [nf(X.n(k, 'f', BA, q)), 'عدد السعوديات']]; },
   () => { const y = SEX[st.sex].base, a = both(y), b = both(2026); return [[p1(b.a), 'الباحة، آخر 4 أرباع', 1], [p1(b.k), 'المملكة'], [pp(b.d), 'الفارق'], [pp(a.d), 'الفارق في ' + y]]; },
-  () => { const y = st.yr, live = X.IND.filter(d => !start(d, y)), n = f => live.filter(f).length, place = f => n(d => !unranked(d, y) && f(rankOf(d, y))); return [[place(r => r <= 3), 'ضمن الثلاث الأولى', 1], [n(d => d.hi ? d.f(BA, y) > d.f(KSA, y) : d.f(BA, y) < d.f(KSA, y)), 'أفضل من المملكة'], [place(r => r >= 11), 'ضمن الثلاث الأخيرة'], [live.length, 'مؤشرات مقيسة']]; },
+  () => { const y = st.yr, live = X.IND.filter(d => !start(d, y) && !missing(d, y)), n = f => live.filter(f).length, place = f => n(d => !unranked(d, y) && f(rankOf(d, y))); return [[place(r => r <= 3), 'ضمن الثلاث الأولى', 1], [n(d => d.hi ? d.f(BA, y) > d.f(KSA, y) : d.f(BA, y) < d.f(KSA, y)), 'أفضل من المملكة'], [place(r => r >= 11), 'ضمن الثلاث الأخيرة'], [live.length, 'مؤشرات مقيسة']]; },
   () => { const e = F(); return [[e.length, 'الأحداث'], [e.filter(a => a.n).length, 'تحمل رقماً', 1], [new Set(e.map(a => a.t)).size, 'أنواع العمل'], [new Set(e.map(a => a.y)).size, 'السنوات']]; },
-  () => { const s = X.sim(st.aw, st.am, st.jobs); return [[s.rank, 'المرتبة من 13', 1], [p1(s.share(BA)), 'حصة النساء'], [nf(s.n), 'المشتركون السعوديون'], [p1(s.saudi), 'السعوديون من المشتركين']]; },
+  () => { const s = X.sim(st.aw, st.am, st.jobs); return [[st.by === 's' ? s.place : s.rank, LADDER[st.by].k, 1], [p1(s.share(BA)), 'حصة النساء'], [nf(s.n), 'المشتركون السعوديون'], [p1(s.saudi), 'السعوديون من المشتركين']]; },
 ];
 
 /* The phone view: the play button and the years move into a dock under the thumb, and a last button leads to the next board */
@@ -44,7 +47,7 @@ function phone() {
 function phoneRender() {
   dock.hidden = timeless();
   // the years' bars: what the board counts in each year
-  const v = years().map(y => dock.hidden ? 0 : st.b === 0 ? X.share(st.lens, BA, X.lastQ(y)) : st.b === 2 ? (d => unranked(d, y) ? 0 : 14 - rankOf(d, y))(X.IND.find(d => d.k === st.ind)) : F('y').filter(e => e.y === y).length), mx = Math.max(1, ...v);
+  const v = years().map(y => dock.hidden ? 0 : st.b === 0 ? X.share(st.lens, BA, X.lastQ(y)) : st.b === 2 ? (d => unranked(d, y) || missing(d, y) ? 0 : 14 - rankOf(d, y))(X.IND.find(d => d.k === st.ind)) : F('y').filter(e => e.y === y).length), mx = Math.max(1, ...v);
   $$('.yrs button').forEach((n, i) => n.setAttribute('style', '--h:' + (v[i] / mx).toFixed(3)));
   next.innerHTML = `<span>${st.b < B.length - 1 ? NEXT.next : NEXT.first}</span><b>${B[(st.b + 1) % B.length].n}</b>`;
 }
@@ -64,7 +67,7 @@ function go(i) {
   if (narrow()) scrollTo(0, Math.min(scrollY, $('.top').offsetHeight - $('nav').offsetHeight));
 }
 function render() {
-  if (!st.run && timer) stop(); // a year chosen on the chart ends the playback
+  if (!st.run && (timer || wait)) stop(); // a year chosen on the chart ends the playback
   if (!st.run) $('#tip').style.display = 'none';
   phone(); yearButtons();
   const b = st.b, c = b === 0 ? LENS[st.lens] : b === 1 ? SEX[st.sex] : B[b];
@@ -72,9 +75,9 @@ function render() {
   $$('nav button').forEach((n, i) => n.setAttribute('aria-current', i === b)); $$('[data-on]').forEach(n => n.style.display = n.dataset.on.split(' ').includes(String(b)) ? '' : 'none');
   if (timeless()) ['.yrs', '#play'].forEach(q => { $(q).style.display = 'none'; });
   const press = (q, v) => $$(q + ' button').forEach(n => n.setAttribute('aria-pressed', n.dataset.v === v));
-  press('.lens', st.lens); press('.sex', st.sex); press('.kind', st.k); press('.jobs', st.jobs); $('#topic').value = st.t;
+  press('.lens', st.lens); press('.sex', st.sex); press('.view', st.view); press('.kind', st.k); press('.jobs', st.jobs); press('.by', st.by); $('#topic').value = st.t;
   $('#list').textContent = 'اعرض الأحداث (' + F().length + ')'; $('#list').disabled = !F().length;
-  $('#clear').hidden = b === 3 && (st.run || allYears() && !st.t && st.k === 'all'); $('#clear').disabled = b === 4 && !(st.aw || st.am); $('#clear').textContent = b === 4 ? 'إعادة المؤشرين إلى الصفر' : 'مسح الاختيار';
+  $('#clear').hidden = b === 3 && (st.run || allYears() && !st.t && st.k === 'all'); $('#clear').disabled = b === 4 && !(st.aw || st.am || st.by === 's'); $('#clear').textContent = b === 4 ? 'إعادة السلّم والمؤشرين' : 'مسح الاختيار';
   $('.kpi').replaceChildren(...KPI[b]().map(([n, l, o]) => el('div', o ? 'o' : '', `<b dir="ltr">${n}</b><span>${l}</span>`)));
   if (narrow()) phoneRender();
   // a chart redrawn under the keyboard's focus gives it back to the target in the same place
@@ -83,7 +86,7 @@ function render() {
 /* a year button. Board 1: the end of that year; board 3: that year. Board 4: from the whole decade it picks one year, a second
    year makes a range, the same year again resets */
 function pickYear(y) {
-  stop(); grown = false;
+  taken(); stop(); grown = false;
   if (st.b === 0) st.q = X.lastQ(y); else if (st.b === 2) st.yr = y;
   else if (allYears()) st.y0 = st.y1 = y;
   else if (st.y0 === st.y1 && st.y0 !== y) { const a = st.y0; st.y0 = Math.min(a, y); st.y1 = Math.max(a, y); }
@@ -101,7 +104,7 @@ function dragYears() {
     if (st.b !== 3 || ev.pointerType === 'mouse' && !ev.buttons) from = 0; // the board was changed under the drag, or released outside the window
     if (!from) return;
     const y = at(ev.clientX); if (!y || (!moved && y === from)) return;
-    if (!moved) { moved = true; stop(); grown = false; if (!allYears() && st.y0 !== st.y1) from = from === st.y0 ? st.y1 : from === st.y1 ? st.y0 : from; }
+    if (!moved) { moved = true; taken(); stop(); grown = false; if (!allYears() && st.y0 !== st.y1) from = from === st.y0 ? st.y1 : from === st.y1 ? st.y0 : from; }
     const a = Math.min(from, y), b = Math.max(from, y); if (a !== st.y0 || b !== st.y1) { st.y0 = a; st.y1 = b; render(); }
   });
   const end = () => { from = 0; }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
@@ -115,21 +118,39 @@ function dragYears() {
    Stopped part way it goes on from there; from the end it starts again. */
 const RUN = { 0: { tick: 170, end: () => st.q >= X.Q, first: () => { st.q = 0; }, step: () => { st.q++; } }, 2: { tick: 1200, end: () => st.yr >= 2026, first: () => { st.yr = 2017; }, step: () => { st.yr++; } },
   3: { tick: 1000, end: () => !grown || st.y1 >= 2026, first: () => { st.y0 = st.y1 = 2016; grown = true; }, step: () => { st.y1++; } } };
-function play() {
-  if (timer) { stop(); render(); return; }
-  const r = RUN[st.b]; if (r.end()) r.first(); else { r.step(); /* held one step before the end: this was the last one */ if (st.b === 3 ? st.y1 >= 2026 : r.end()) { render(); return; } }
+/* by = the press that asked for it; the opening has none, and never moves the page under a finger that is scrolling it */
+const FRAME = { 0: { card: '#b0>.card', draw: '#race', lean: 1 /* the line starts at the chart's foot */ }, 2: { card: '#b2>.card', lean: 0 }, 3: { card: '#b3>.card', lean: 0 } };
+/* on a phone the lead above the chart gains and loses a line while the years go by: out of sight, it must not push the chart out of its place */
+const steady = f => {
+  const n = narrow() && $(FRAME[st.b].card), y = q => $(q).getBoundingClientRect(); if (!n || y('.head p').bottom > Math.max(0, y('nav').bottom)) return f();
+  const at = n.getBoundingClientRect().top; f(); const by = n.getBoundingClientRect().top - at; if (by) scrollBy(0, by);
+};
+function play(by) {
+  if (by) taken();
+  if (timer || wait) { stop(); steady(render); return; }
+  const r = RUN[st.b]; if (r.end()) r.first(); else { r.step(); /* held one step before the end: this was the last one */ if (st.b === 3 ? st.y1 >= 2026 : r.end()) { steady(render); if (by && narrow()) frame(FRAME[st.b], () => {}); return; } }
   // aria-busy: a screen reader is told the numbers once the years stop, not at every step
   st.run = true; $('#play').textContent = STOP; $('#play').classList.add('run'); $('.kpi').setAttribute('aria-busy', 'true');
-  timer = setInterval(() => { r.step(); if (st.b === 3 ? st.y1 >= 2026 : r.end()) stop(); render(); }, r.tick);
-  render();
+  const run = () => { wait = null; timer = setInterval(() => { r.step(); if (st.b === 3 ? st.y1 >= 2026 : r.end()) stop(); steady(render); }, r.tick); };
+  // on a phone the first step is drawn at once, then the chart is brought between the tabs and the dock, then the years go on
+  if (by && narrow()) { steady(render); wait = frame(FRAME[st.b], run); } else { run(); steady(render); }
 }
 /* The first visit opens on the race drawing itself: it shows what the orange line did, and that the page moves.
-   Once per visit; never with reduced motion; the first tap, click or key ends it. */
+   Once per visit; never with reduced motion; the first tap, click or key ends it. On a phone it waits, the whole decade drawn, until the
+   chart has been scrolled into view, and is dropped if the reader has played or picked the years before that */
+const INTRO = 'albaha-labour-intro';
+const taken = () => { if (!unwatch) return; unwatch(); unwatch = null; try { sessionStorage.setItem(INTRO, 1); } catch { /* a private window may refuse: the button must still work */ } };
 function intro() {
-  try { if (sessionStorage.getItem('albaha-labour-intro')) return; sessionStorage.setItem('albaha-labour-intro', 1); } catch { return; }
+  const slim = narrow();
+  try { if (sessionStorage.getItem(INTRO)) return; if (!slim || st.b) sessionStorage.setItem(INTRO, 1); } catch { return; }
   if (st.b || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (slim) for (const by of ['click', 'keydown']) $('#race').addEventListener(by, () => taken(), { once: true }); // a year picked on the chart itself
+  if (slim) unwatch = whenSeen('#race', .7, () => { if (st.lens !== 'g' || st.q < X.Q) return false; taken(); opening(); return true; });
+  else opening();
+}
+function opening() {
   play();
-  const end = ev => { removeEventListener('click', end, true); removeEventListener('keydown', end, true); if (timer && !ev.target.closest?.('#play')) { stop(); st.q = X.Q; render(); } };
+  const end = ev => { if (narrow() && ev.type === 'click' && !ev.target.closest('button,select,a,svg')) return; /* a touch on the text is not an order */ removeEventListener('click', end, true); removeEventListener('keydown', end, true); if (timer && !ev.target.closest?.('#play')) { stop(); st.q = X.Q; render(); } };
   addEventListener('click', end, true); addEventListener('keydown', end, true);
 }
 
@@ -140,11 +161,13 @@ export function initControls() {
   const seg = (q, items, f) => $(q).append(...items.map(([v, l]) => { const b = el('button', '', l); b.dataset.v = v; b.onclick = () => f(v); return b; }));
   seg('.lens', Object.entries(LENS).map(([k, v]) => [k, v.n]), v => { stop(); set({ lens: v }); });
   seg('.sex', Object.entries(SEX).map(([k, v]) => [k, v.n]), v => set({ sex: v }));
+  seg('.view', Object.entries(VIEW).map(([k, v]) => [k, v.n]), v => set({ view: v }));
   seg('.kind', KINDS, v => set({ k: v }));
+  seg('.by', Object.entries(LADDER).map(([k, v]) => [k, v.n]), v => set({ by: v }));
   seg('.jobs', Object.entries(JOBS).map(([k, v]) => [k, v.n]), v => set({ jobs: v }));
   $('#topic').append(...[['', ALL_TOPICS], ...TP.map(t => [t, `${D.topics[t]} (${EV.filter(e => e.t === t).length})`])].map(([v, l]) => new Option(l, v))); $('#topic').onchange = ev => set({ t: ev.target.value });
   $('#list').onclick = () => open(desc(), F());
-  $('#clear').onclick = () => { stop(); grown = false; set(st.b === 4 ? { aw: 0, am: 0 } : { y0: 2016, y1: 2026, t: '', k: 'all' });
+  $('#clear').onclick = () => { stop(); grown = false; set(st.b === 4 ? { aw: 0, am: 0, by: 'w' } : { y0: 2016, y1: 2026, t: '', k: 'all' });
     // the button is gone, or at rest, once pressed: the focus goes to what stands beside it
     $(st.b === 4 ? '#aw' : '#list').focus({ preventScroll: true }); };
   $('#play').onclick = play; dragYears();

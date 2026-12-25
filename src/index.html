@@ -67,7 +67,7 @@
  <section class="board" id="b1">
   <div class="card"><div class="hh"><h2 id="gh"></h2><ul class="key"><li><i class="d" style="--k:var(--or)"></i>الباحة</li><li><i class="d" style="--k:var(--navy)"></i>المملكة</li><li><i class="d s" style="--k:var(--or)"></i>كل ربع في الباحة</li><li><i class="d o"></i>آخر ربعين</li></ul></div><div class="draw"><svg id="gap" role="group" aria-label="معدل البطالة في الباحة والمملكة، متوسط كل سنة"></svg></div></div>
   <div class="side">
-   <div class="card grow"><div class="hh"><h2>الفارق عن المملكة بالنقاط</h2><p class="note">فوق الخط: بطالة أعلى من المملكة</p></div><div class="draw"><svg id="diff" role="group" aria-label="الفارق عن المملكة بالنقاط، سنة بعد سنة"></svg></div></div>
+   <div class="card grow"><div class="hh"><h2 id="dh"></h2><div class="seg view" role="group" aria-label="ما ترسمه البطاقة"></div></div><div class="hh"><p class="note" id="dn"></p><ul class="key" id="dk"><li><i class="d" style="--k:var(--or)"></i>الباحة</li><li><i class="d" style="--k:var(--navy)"></i>المملكة</li></ul></div><div class="draw"><svg id="diff" role="group"></svg></div></div>
    <div class="card"><h2>اقرأها مع المشاركة</h2><div class="pr" id="pr"></div><div class="pr ep" id="ep"></div><p class="note" id="pn"></p></div>
   </div>
  </section>
@@ -89,8 +89,9 @@
   <div class="card big">
    <div class="sl"><label for="aw"><span>لو اشتركت سعوديات أخريات</span><output id="awo" for="aw"></output></label><input type="range" id="aw" min="0" max="3300" step="1"></div>
    <div class="sl m"><label for="am"><span>لو اشترك سعوديون آخرون من الرجال</span><output id="amo" for="am"></output></label><input type="range" id="am" min="0" max="2194" step="1"></div>
-   <h2>حصة النساء من السعوديين المشتركين في التأمينات، والمناطق الأخرى على حالها</h2>
-   <div class="cl" id="cl"></div>
+   <div class="hh lt"><div class="seg by" role="group" aria-label="ما يرتّبه السلّم"></div><ul class="key" id="ck"></ul></div>
+   <h2 id="ch"></h2>
+   <div class="cl" id="cl"><div class="ln" aria-hidden="true"><i id="cm"></i></div></div>
   </div>
   <div class="side">
    <div class="card"><h2 id="wh"></h2><div class="sq" id="sq" role="img"></div><p class="note" id="wn"></p></div>
@@ -100,7 +101,7 @@
 </main>
 <div class="foot"></div>
 <div id="tip" role="status"></div>
-<dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button id="dx">إغلاق</button></header><ol id="dl"></ol></dialog>
+<dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button id="dx">إغلاق</button><input type="search" id="dq" aria-label="ابحث في الأحداث المعروضة" autocomplete="off" hidden></header><p class="note" id="dm" role="status"></p><ol id="dl"></ol></dialog>
 <script id="data" type="application/json" data-src="data/labour.json"></script>
 <script data-src="scripts/fit-stage.js"></script>
 <script data-src="scripts/main.js"></script>

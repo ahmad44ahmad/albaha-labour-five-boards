@@ -10,6 +10,8 @@ button,select{font:inherit;color:inherit}b{font-weight:600}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:start}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 svg{display:block;width:100%;height:100%;overflow:visible}
+/* Chromium rings an svg target that a tap or a click has focused; the keyboard's ring stays */
+svg [tabindex]:focus:not(:focus-visible){outline:0}
 svg text{font-family:inherit;fill:var(--ink)}
 .top{background:var(--navy);color:#FFF;display:flex;align-items:center;gap:1.75rem;padding:.7rem 2rem}
 .top .logo svg{height:3.1rem;width:auto}
@@ -64,4 +66,9 @@ h2{font-size:1.05rem;font-weight:600;line-height:1.4}
 @keyframes pop{from{opacity:0}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:#FFF;color:var(--navy);border-radius:6px;padding:.45rem .8rem;font-size:var(--s);box-shadow:0 2px 10px rgba(15,49,68,.35);max-width:24rem;display:none}
 #tip b{font-weight:600;display:block}
+#tip:has(table){max-width:min(24rem,calc(100vw - 16px))}
+#tip table{width:100%;border-collapse:collapse;margin-block-start:.3rem;font-size:max(12px,.92em)}
+#tip th{font-weight:400;text-align:start}
+#tip td{text-align:center;padding-inline:.1rem}
+#tip tr:first-child{border-block-end:1px solid var(--b20)}
 
