@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url)), json = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const S = json('sources/datasaudi-labour-2026-12-23.json'), D = json('src/data/labour.json'), SER = json('sources/series-excerpt.json').rows;
-const { B, LENS, SEX, FT, FIG, PRIV, EPQ, JOBS, CTX, UNRANKED, HELD, MW, VIEW, PART, NONE, PAID } = await import(pathToFileURL(join(ROOT, 'src/data/copy.js')).href);
+const { B, LENS, SEX, FT, FIG, PRIV, EPQ, JOBS, CTX, UNRANKED, HELD, MW, VIEW, PART, INDN, NONE, PAID } = await import(pathToFileURL(join(ROOT, 'src/data/copy.js')).href);
 const { stats } = await import(pathToFileURL(join(ROOT, 'src/scripts/core/stats.js')).href), X = stats(D);
 let bad = 0, good = 0; const ok = (c, what) => { if (c) good++; else { bad++; console.log('FAIL  ' + what); } };
 const r = (v, k = 1) => (Math.round((v + 1e-9) * 10 ** k) / 10 ** k).toFixed(k), has = (text, ...parts) => parts.forEach(p => ok(text.replace(/<[^>]+>/g, '').includes(p), `"${p}" not in: ${text.slice(0, 90)}`));
@@ -156,6 +156,7 @@ const top = X.IND.filter(d => X.rank(i => d.f(i, 2026), d.hi) <= 3).length; ok(t
 /* the ninth indicator: Al-Baha / the Kingdom / Al-Baha's place, worked out by hand from the source; and none before the source's first quarter */
 { const four = y => y === 2026 ? LAST4 : [1, 2, 3, 4].map(i => `${y}-Q${i}`), av = (p, y) => four(y).reduce((a, q) => a + epT(A, q, p), 0) / 4, ys = [2023, 2024, 2025, 2026], et = X.IND.find(d => d.k === 'et'), got = ys.map(y => [r(av(BAHA, y)), r(av(15, y)), place(i => av(i, y))].join('/')).join(' '); ok(got === '39.5/46.6/12 39.7/47.4/13 37.9/46.3/12 37.5/45.7/10', 'employed Saudis to all, by year: ' + got);
   ok(ys.map(y => [et.fmt(et.f(11, y)), et.fmt(et.f(-1, y)), X.rank(i => et.f(i, y), et.hi)].join('/')).join(' ') === got.replace(/(\d\.\d)/g, '$1%'), 'module, the same: ' + ys.map(y => et.f(-1, y))); ok(EQ[0] === et.from + '-Q1' && et.survey === 1 && !et.up, "it starts with the source's first quarter, among what is still ahead"); has(NONE.ladder(et.from), `غير متاح في المصدر قبل ${EQ[0].slice(0, 4)}`); has(FT[2], 'وفي البطالة والمشاركة ونسبة المشتغلين آخر أربعة أرباع', `ونسبة المشتغلين متاحة من ${EQ[0].slice(0, 4)}`);
+  { const def = row('LAB-EMPPOP', '2025-Q4')['التعريف المعتمد'], [, age] = def.match(/\((\d+)\+\)/); ok(def.startsWith(INDN.et[0]), "the row's name is the series' own: " + def); has(INDN.et[1], `السعوديون، ${age} سنة فأكثر`); }
   ok(r(av(BAHA, 2026) - av(3, 2026), 2) === '0.12' && r(av(3, 2025) - av(BAHA, 2025), 2) === '0.02' && LAST4.map(q => place(i => epT(A, q, i))).join() === '13,11,10,12', 'how close the places are, as docs/SOURCES.md says'); }
 /* board 3 whole, from the source alone: every indicator in every region and year against the module, and the four numbers over the board, year by year */
 { const T = { gosi: 'Participants', civil: 'Employees', unemp: 'Unemployment Rate', unempK: 'Unemployment Rate', part: 'Participation Rate', partK: 'Participation Rate', emp: 'Ratio' }, cells = new Map(Object.entries(T).flatMap(([t, m]) => S[t].filter(x => x.Nationality === 'سعودي').map(x => [[t, /K$/.test(t) ? 0 : x['Province ID'], x.Sex, x.Quarter].join(), x[m]])));
