@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const SRC = join(fileURLToPath(new URL('..', import.meta.url)), 'src');
 const TEXT = new Set(['.html', '.css', '.js', '.json', '.svg']);
 
-const files = dir => readdirSync(dir).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? (n === 'fonts' ? [] : files(p)) : TEXT.has(extname(p)) ? [p] : []; });
+const files = dir => readdirSync(dir).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? (n === 'fonts' ? [] : files(p)) : TEXT.has(extname(p)) && n !== 'mark.svg' /* an icon: its words are never drawn */ ? [p] : []; });
 
 export function charset() {
   const cps = new Set();

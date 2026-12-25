@@ -128,5 +128,7 @@ export const GOV = {
  named: 'محافظات وردت بأسمائها في العقد كله:', none: 'ولم يرد اسم:',
  tip: d => `لم يرد اسمها في أي من الأحداث الثمانين المنشورة، و${d.quiet} حدثاً منها لا تسمّي محافظة. وغياب الاسم لا يعني غياب الخدمة: جولة «فرع هدف المتنقل» في 2023 شملت جميع المحافظات. وسكان المحافظات الثلاث معاً ${d.n} نسمة في تعداد 2022، أي ${d.p} من المنطقة.`,
 };
+/* the sheet a finger opens on the chart, where it covers more than one dot */
+export const NEAREST = 'الأقرب إلى موضع اللمس';
 /* the search in the sheet of events: n counts the rows left, a later row of an event being a row of its own */
 export const FIND = { hint: 'كلمة أو سنة أو مصدر', n: n => 'نتائج البحث: ' + n, none: 'لا نتائج لهذا البحث' };

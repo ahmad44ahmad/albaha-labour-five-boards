@@ -14,7 +14,7 @@
 
 ```
 npm ci                     # once; then: npx playwright install chromium webkit
-npm run build              # dist/index.html and dist/og.jpg
+npm run build              # dist/index.html, dist/og.jpg and dist/apple-touch-icon.png
 npm run dev                # rebuild on change, http://localhost:4173
 npm test                   # build + every check, side by side (ENGINES=chromium,webkit adds Safari's engine)
 ```

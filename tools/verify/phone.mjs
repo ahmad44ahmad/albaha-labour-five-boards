@@ -78,6 +78,7 @@ function framing(browser, tag, size) {
       check(await p.evaluate(() => __glides) === 1, who(n, 'one glide takes the page there' + note));
       check(framed(n, b), who(n, 'the page has come to the chart before the years go on' + note), say(b));
       if (n === 1 && b.h <= room(b)) check(b.foot <= b.dock - 8 && b.top >= b.nav + 8, who(n, 'with the whole drawing in view, its first year among it' + note), say(b));
+      if (n === 1) { const z = s.at(-1), head = await p.evaluate(() => { const r = document.querySelector('#race circle').getBoundingClientRect(); return Math.round(r.top + r.height / 2); }); check(z.kpi === LAST && head > z.nav && head < z.dock, who(n, 'and at the end of the years the head of the line stands between the tabs and the dock' + note), `${head}, between ${z.nav} and ${z.dock}`); }
       check(Math.max(...tops) - Math.min(...tops) <= 1, who(n, `and keeps its place to the end of the ${rest.length} steps${note}`), `its top at ${[...new Set(tops)]}`); await done();
     }),
     async () => {
