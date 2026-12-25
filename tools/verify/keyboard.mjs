@@ -2,7 +2,7 @@
 // Enter opens and Escape closes and gives focus back, the arrows move between boards but not out of a slider, and the roles,
 // names and states (ARIA) are there and change with the page.
 //   node tools/verify/keyboard.mjs [--new FILE|URL] [--engines chromium,webkit]
-import { ENGINES, launch, counter, context, lanes } from './common.mjs';
+import { ENGINES, launch, counter, context, lanes, framed } from './common.mjs';
 
 const c = counter();
 const dialog = p => p.evaluate(() => document.querySelector('#dlg').open ? document.querySelectorAll('#dl li').length : 0), board = p => p.evaluate(() => document.body.dataset.b);
@@ -24,6 +24,11 @@ for (const e of ENGINES) {
       const p = await at(4); eq(await tabTo(p, f => f.svg === 'field' && f.role === 'button' && /\d{4} م/.test(f.label)), true, 'Tab reaches an event'); const f = await focus(p); eq(f.outline !== 'none' && !!(await tip(p)), true, 'its outline and tooltip show'); await p.keyboard.press('Escape'); eq(await tip(p), '', 'Escape dismisses the tooltip');
       await p.keyboard.press('Enter'); eq(await dialog(p), 1, 'Enter opens it'); await p.keyboard.press('Escape'); eq([await dialog(p), (await focus(p)).label === f.label].join(), '0,true', 'Escape closes it and gives focus back');
       await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('ArrowLeft'); eq(await board(p), '4', 'the left arrow goes to the next board'); await p.keyboard.press('ArrowRight'); eq(await board(p), '3', 'the right arrow comes back');
+    },
+    async ({ at }) => {
+      const p = await at(4), left = () => p.locator('#dl li:visible').count(); eq(await tabTo(p, f => f.label.startsWith('القرى، لم يرد اسمها')), true, 'Tab reaches a governorate no event names'); const f = await focus(p); eq([f.role, f.outline !== 'none', (await tip(p)).includes('وغياب الاسم لا يعني غياب الخدمة')].join(), 'img,true,true', 'a picture whose name is its tooltip, ringed'); await p.keyboard.press('Enter'); eq(await dialog(p), 0, 'with nothing to open');
+      await p.locator('#list').focus(); await p.keyboard.press('Enter'); eq([await dialog(p), (await focus(p)).id].join(), '84,dx', 'the list opens on its close button'); await p.keyboard.press('Tab'); const q = await focus(p); eq([q.id, q.label, q.outline !== 'none'].join(), 'dq,ابحث في الأحداث المعروضة,true', 'the next Tab is the search, named and ringed'); eq(await p.locator('#dm').getAttribute('role'), 'status', 'and what it finds is told');
+      await p.keyboard.type('1793'); eq(await left(), 1, 'typing searches'); await p.keyboard.press('ArrowLeft'); eq(await board(p), '3', 'an arrow in the field does not leave the board'); await p.keyboard.press('Escape'); eq([await dialog(p), await left(), await p.locator('#dq').inputValue(), (await focus(p)).id].join(), '84,84,,dq', 'Escape empties the field first'); await p.keyboard.press('Escape'); eq([await dialog(p), (await focus(p)).id].join(), '0,list', 'then closes the sheet and gives the focus back');
     },
     async ({ at }) => { const p = await at(1); await tabTo(p, f => f.label === 'سنة 2019'); await p.keyboard.press('Enter'); await p.keyboard.press('Tab'); eq((await focus(p)).label, 'سنة 2020', 'the keyboard keeps its place when the chart is redrawn'); },
     async ({ at }) => {
@@ -56,7 +61,7 @@ for (const e of ENGINES) {
     },
   ];
   // each run has its own window, so none is slowed as a background tab
-  await lanes(RUNS.map((f, i) => [f, i]), async ([f, i]) => { const o = await open(); try { await f(o); } catch (x) { c.check(false, `${e}, run ${i + 1} to its end`, x.message.split('\n').slice(0, 3).join(' ')); } logs.push(...o.log); await o.ctx.close(); });
+  await lanes(RUNS.map((f, i) => [f, i]), async ([f, i]) => { const who = `${e}, run ${i + 1}`; try { await framed(who, async () => { const o = await open(); try { await f(o); } finally { logs.push(...o.log); } await o.ctx.close(); }); } catch (x) { c.check(false, `${who} to its end`, x.message.split('\n').slice(0, 3).join(' ')); } });
   c.check(!logs.length, `${e}, no console errors, no outside requests`, logs.join(' | ')); await browser.close();
 }
 c.end('keyboard and ARIA');

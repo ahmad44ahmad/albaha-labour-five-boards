@@ -19,11 +19,13 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - `verify:sim`: board 5's goals against a search on the source table; `--self-test` plants four faults (the prototype's bar among them).
 - `verify:layout` / `verify:phone`: every state of every board, by its address and by its tab: labels or dots on one another, text outside its card, a chart
   drawn for another size than it is shown at, a percent sign on the wrong side, sideways scroll, words under 12 px, a face that is not loaded; board 4's sheet of events and every tooltip too. `--self-test` spoils the page
-  eight ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
+  nine ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
 - `verify:phone` also runs `phone.mjs`: on a phone the chart that plays is brought between the tabs and the dock before its years go on, and the first
   visit's opening waits for it; both engines' touch, with and without `scrollend`, and what the page showed at each step.
 - `verify:behave`: playing, dragging the years, filters, sliders, dialog, touch. `verify:keys`: the keyboard, names, roles, states.
   The numbers expected there are written out by hand: work them out, never copy them from the page.
+  Playwright's WebKit now and then stops drawing a window: `framed()` in `common.mjs` repeats such a run once and prints `NOTE`.
+  A failed check is never repeated, every wait has an end, and `all.mjs` stops a part after eight minutes.
 
 ## Rules for changes
 - `docs/SOURCES.md` decides what may be said. A new claim is added there first, with its source and what it does not say.
@@ -37,7 +39,10 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - The Kingdom's employment ratio is the total row of the regional table (`ek`), not participation x (1 - unemployment): that stays in `check-copy.mjs`, as a counter-check.
 - National decisions beside local numbers: never a cause.
 - An event on board 4 was opened at its public source; its wording (`text` in `sources/labour-events.json`) may be narrower than the register's,
-  never wider. `also` = later rows of the same matter, not counted: they open under their event (`evidence.js`). Governorate tags are read from the words shown, never typed.
+  never wider. `also` = later rows of the same matter, not counted: they open under their event (`evidence.js`). Governorate tags are read from the words shown, never typed;
+  the ones no event names are the census list less those, and a missing name is never said to be a missing service.
+- The search in the sheet of events (`evidence.js`) reads an event's words, year and source, folded by `plain()`: no `\u` escape there, the build refuses it. The field
+  stands after the close button, at 16 px or more, and on a phone the sheet keeps its height while it shows.
 - The register (`C:/dev/rasd-albaha`) and `C:/dev/ten-years-five-boards` are read, never written.
 - Board 5's arithmetic lives in `core/stats.js` (`goals`), so that it can be tested without a page; `weight.js` only draws it.
 - A board fills its words before it draws its charts: a chart takes the size the words leave (`box()`).

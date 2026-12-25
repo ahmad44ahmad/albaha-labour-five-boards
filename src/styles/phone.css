@@ -89,7 +89,8 @@
  /* board 4 */
  #b3 .draw{flex:none;height:47rem}
  .ctx{grid-template-columns:minmax(0,1fr);gap:.7rem;line-height:1.6}
- .gov button{min-height:2.25rem;padding-inline:.8rem}
+ .gov button,.gov .no{min-height:2.25rem;padding-inline:.8rem}
+ .gov .no{display:inline-flex;align-items:center}
  .fig button{min-height:3rem}
  .nat{display:block}
  .nat button{min-height:2.75rem;align-items:center}
@@ -139,10 +140,14 @@
 
  /* the events open as a sheet from the bottom */
  dialog{width:100%;max-width:40rem;height:auto;max-height:88vh;max-height:88dvh;margin:auto auto 0;inset:auto 0 0;border-radius:16px 16px 0 0;overscroll-behavior:contain}
+ /* with the search field the sheet keeps its height: it stands on the bottom edge, so fewer rows would take the field down from under the finger */
+ dialog:has(#dq:not([hidden])){height:88vh;height:88dvh}
  dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
  dialog h2:focus{outline:0}
  dialog header{padding:.8rem 1rem;align-items:center;z-index:1}
  dialog header button{flex:none;min-height:2.5rem;padding:.3rem 1rem}
+ #dq{min-height:2.75rem}
+ #dm:not(:empty){padding-inline:1rem}
  dialog li{padding:.9rem 1rem}
  dialog ol{padding-block-end:env(safe-area-inset-bottom)}
 }
