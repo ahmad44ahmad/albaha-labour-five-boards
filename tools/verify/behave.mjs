@@ -1,6 +1,6 @@
 // What the page does: the opening, the years playing, holding and going on, the filters, the sliders and the goals, the
 // evidence dialog, the mouse, a finger on a phone. The keyboard has its own check, keyboard.mjs. The numbers expected here are written out by hand.
-//   node tools/verify/behave.mjs [--new FILE|URL] [--engines chromium,webkit] [--only years|note|opening|ranks|field|search|weight|ladder|pointer|gap|private|drag|slips]
+//   node tools/verify/behave.mjs [--new FILE|URL] [--engines chromium,webkit] [--only address|years|note|opening|ranks|field|search|weight|ladder|pointer|gap|private|drag|slips]
 import { ENGINES, launch, counter, calm, context, kpi, opt, lanes, framed } from './common.mjs';
 
 const c = counter(), WIDE = [1366, 768], PHONE = [390, 664];
@@ -11,6 +11,13 @@ const focus = p => p.evaluate(() => { const a = document.activeElement; return {
 const tabTo = async (p, f) => { for (let n = 0; n < 200; n++) { await p.keyboard.press('Tab'); if (f(await focus(p))) return true; } return false; };
 
 const RUNS = {
+  async address(o, eq) {
+    // a link to another board, pressed or pasted into the open page, changes only the hash: nothing is loaded again
+    const p = await o.at(5), on = () => p.evaluate(() => [1 + +document.body.dataset.b, location.hash, document.querySelector('nav [aria-current=true]').textContent.replace(/\s+/g, ' ')].join()), to = async n => { await p.evaluate(n => { location.hash = '#' + n; }, n); await p.waitForTimeout(150); return on(); };
+    eq([await to(2), await to(4), await to(1), await to(3)].join(' '), '2,#2,الفجوة 4,#4,عقد من العمل 1,#1,القفزة 3,#3,أين نقف', 'the address changed to 2, 4, 1 and 3 shows those boards'); eq([await kpi(p), await to(9)].join(' '), OPEN[3] + ' 5,#5,وزن الوظيفة', 'with their numbers, and past the last board, the last');
+    await to(4); await p.evaluate(() => document.querySelector('#list').click()); eq(await dialog(p), 84, 'the sheet of events is open'); eq([await to(2), await dialog(p)].join(), '2,#2,الفجوة,0', 'the address changed under it closes it, and shows the board'); await p.waitForTimeout(300); eq(await on(), '2,#2,الفجوة', 'and stays there');
+    if (o.touch) { await to(4); await p.locator('#list').tap(); await p.goBack(); await p.waitForTimeout(250); eq([await dialog(p), await on()].join(), '0,4,#4,عقد من العمل', 'and Back on a phone still closes the sheet alone'); }
+  },
   async years(o, eq) {
     const press = q => o.touch ? q.tap() : q.click(), p = await o.at(1);
     eq(await kpi(p), OPEN[1], 'board 1 opens on the last quarter');

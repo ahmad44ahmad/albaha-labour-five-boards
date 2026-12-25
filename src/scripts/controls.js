@@ -176,5 +176,8 @@ export function initControls() {
   // the stage's size changes with the frame: redraw the board on screen once a frame; on a phone only the width counts
   let rs = 0, size = ''; const watch = new ResizeObserver(([{ contentRect: r }]) => { const now = narrow() ? 'w' + r.width : r.width + 'x' + r.height; if (now === size) return; size = now; cancelAnimationFrame(rs); rs = requestAnimationFrame(() => narrow() === !!dock ? DRAW[st.b]() : render()); });
   // the first draw waits for the fonts, so every measured label has its final width; #2 .. #5 opens that board
-  document.fonts.ready.then(() => go(Math.min(4, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)))).then(() => { watch.observe($('.stage')); intro(); });
+  const asked = () => Math.min(4, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+  // a link to another board, pressed or pasted while the page is open, changes only the hash: nothing reloads. go() itself writes it silently
+  addEventListener('hashchange', () => { if (asked() !== st.b) { if ($('#dlg').open) $('#dlg').close(); go(asked()); } });
+  document.fonts.ready.then(() => go(asked())).then(() => { watch.observe($('.stage')); intro(); });
 }
