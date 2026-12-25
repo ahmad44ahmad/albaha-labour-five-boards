@@ -37,9 +37,10 @@ jobs:
       - name: Fail when the source could not be read
         if: steps.compare.outputs.code != '0' && steps.compare.outputs.code != '1'
         run: exit 1
-      # GitHub turns a schedule off after 60 days without activity in a public repository, and a quarter is longer than that
+      # GitHub turns a schedule off after 60 days without activity in a public repository, and a quarter is longer than that. A refusal here says nothing
+      # of the figures, so it fails nothing; a schedule that is already off has to be turned on by hand
       - name: Keep the schedule on
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/source-watch.yml/enable"
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/source-watch.yml/enable" || echo '::warning::the schedule could not be renewed'
