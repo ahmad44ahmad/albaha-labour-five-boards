@@ -139,8 +139,8 @@
  .dock .yrs button::before{content:"";width:calc(100% - 4px);height:calc(3px + var(--h,0)*1.45rem);border-radius:2px 2px 0 0;background:var(--b60);transition:height .25s}
  .dock .yrs button[aria-pressed=true]{background:none;color:#FFF;font-weight:600}
  .dock .yrs button[aria-pressed=true]::before{background:var(--t40)}
- .dock .yrs:not(.all) button[aria-pressed=true]{background:var(--teal)}
- .dock .yrs:not(.all) button[aria-pressed=true]::before{background:#FFF}
+ .dock .yrs:not(.all) button[aria-pressed=true]{background:var(--t40);color:var(--navy)}
+ .dock .yrs:not(.all) button[aria-pressed=true]::before{background:var(--navy)}
 
  #tip{max-width:min(20rem,calc(100vw - 16px))}
 

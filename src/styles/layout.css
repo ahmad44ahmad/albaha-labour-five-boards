@@ -33,7 +33,8 @@ body[data-b="0"] .kpi .o b{color:var(--or)}
 .seg{display:flex;background:var(--ctl);border-radius:6px;box-shadow:inset 0 0 0 1px var(--rule)}
 .seg button{padding:.35rem .7rem;border-radius:6px}
 .seg button:hover{background:var(--rule)}
-.seg button[aria-pressed=true]{background:var(--teal);color:#FFF;font-weight:600}
+/* white on the full teal is 3.5 to 1, too little for words of this size; navy on its 40% is 6.9 */
+.seg button[aria-pressed=true]{background:var(--t40);color:var(--navy);font-weight:600}
 .yrs{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .yrs.all button[aria-pressed=true]{background:none;color:inherit;font-weight:400}
 select{background:var(--ctl);border:0;box-shadow:inset 0 0 0 1px var(--rule);border-radius:6px;padding:.42rem .7rem}
