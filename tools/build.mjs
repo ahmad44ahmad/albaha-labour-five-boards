@@ -32,6 +32,12 @@ async function styles(html, minify) {
   return html.replace(block, () => `<style>\n${css}</style>\n`);
 }
 
+// the browser tab's icon goes inside the page; the iPhone's home screen reads its own as a file beside it, and only when the page is added there
+const ICON = '<link rel="apple-touch-icon" href="apple-touch-icon.png">';
+function icon(html) {
+  return html.replace(/<link rel="icon" href="([^":]+)">/, (_, f) => `<link rel="icon" href="data:${MIME[extname(f)]};base64,${readFileSync(join(SRC, f)).toString('base64')}">`);
+}
+
 function includes(html) {
   return html.replace(/<!-- build:include (\S+) -->/g, (_, f) => read(f).replace(/\n$/, ''));
 }
@@ -82,14 +88,19 @@ export async function build({ minify = true, out = join(ROOT, 'dist', 'index.htm
   await paletteSync();
   let html = read('index.html');
   html = await styles(html, minify);
+  html = icon(html);
   html = includes(html);
   html = data(html);
   html = await scripts(html, minify);
-  if (/data-src=|build:include|<link /.test(html)) fail('a build marker was left unresolved');
+  if (/data-src=|build:include|<link (?!rel="icon" href="data:)/.test(html.replace(ICON, ''))) fail('a build marker was left unresolved');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
   // the link-preview picture: read by WhatsApp and the like from the published address, never by the page
   copyFileSync(join(SRC, 'assets', 'og.jpg'), join(dirname(out), 'og.jpg'));
+  const png = readFileSync(join(SRC, 'assets', 'apple-touch-icon.png'));
+  if (png.readUInt32BE(16) !== 180 || png.readUInt32BE(20) !== 180) fail('apple-touch-icon.png is not 180x180: npm run icon');
+  if (!html.includes(ICON)) fail('the page does not name apple-touch-icon.png');
+  writeFileSync(join(dirname(out), 'apple-touch-icon.png'), png);
   return { out, bytes: Buffer.byteLength(html) };
 }
 

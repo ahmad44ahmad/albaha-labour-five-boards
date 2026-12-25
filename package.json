@@ -12,6 +12,7 @@
     "build": "node tools/build.mjs",
     "dev": "node tools/dev.mjs",
     "og": "node tools/og.mjs",
+    "icon": "node tools/icon.mjs",
     "check:source": "node tools/data/check-source.mjs",
     "check:copy": "node tools/verify/check-copy.mjs",
     "verify:sim": "node tools/verify/simulator.mjs && node tools/verify/simulator.mjs --self-test",
