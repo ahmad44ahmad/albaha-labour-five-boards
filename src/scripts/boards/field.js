@@ -20,8 +20,10 @@ const NEAR = [[0, -1], [0, 1], [-1, 0], [1, 0], [-.8, -1], [.8, -1], [-.8, 1], [
 const REACH = 22; let shownDots = [];
 function touched(ev) {
   const at = finger(); if (!narrow() || !at) return; const hit = ev.target.closest('.hit'); if (hit && hit.tagName !== 'circle' && ev.target.tagName !== 'path') return;
-  const b = $('#field').getBoundingClientRect(), far = ([x, y]) => Math.hypot(b.left + x - at[0], b.top + y - at[1]), near = shownDots.filter(d => far(d) <= REACH).sort((p, q) => far(p) - far(q)).map(d => d[2]);
-  if (!near.length) return; ev.stopPropagation(); open(near.length > 1 ? NEAREST : D.topics[near[0].t], near, undefined, true);
+  const b = $('#field').getBoundingClientRect(), far = ([x, y]) => Math.hypot(b.left + x - at[0], b.top + y - at[1]), near = shownDots.filter(d => far(d) <= REACH).sort((p, q) => far(p) - far(q)), es = near.map(d => d[2]);
+  // a dot pressed by other means, a screen reader's, long after a touch elsewhere: it opens as itself
+  if (!es.length || hit?.tagName === 'circle' && !near.some(d => d[3] === hit)) return;
+  ev.stopPropagation(); open(es.length > 1 ? NEAREST : D.topics[es[0].t], es, undefined, true);
 }
 
 export function field() {
@@ -48,7 +50,7 @@ export function field() {
     act(S(g, 'rect', { x: slim ? w * .4 : w - side + 4, y: y0 + 2, width: slim ? w * .6 : side - 4, height: slim ? 1.7 * f : lh - 4, fill: 'transparent' }), D.topics[t] + ' ' + cnt(shown.length), () => set({ t: st.t === t ? '' : t }));
     // dots: where two would touch, the later one steps up, then down
     const put = [], lab = []; v.forEach(e => { const ex = x(e.iso); let ey = cy; for (const o of [0, -1, 1, -2, 2, -3, 3, -4]) { ey = cy + o * 2.1 * r; if (!put.some(p => Math.hypot(p[0] - ex, p[1] - ey) < 2.05 * r)) break; } put.push([ex, ey, e]); });
-    put.forEach(([ex, ey, e]) => { const live = on.has(e.i), c = S(s, 'circle', { cx: ex, cy: ey, r, fill: e.n ? C.or : C.navy, stroke: C.white, 'stroke-width': 1.5 }); if (!live) { c.setAttribute('class', 'dim'); return; } shownDots.push([ex, ey, e]); act(c, `${e.e}، ${day(e.iso)}`, () => open(D.topics[t], [e])); hov(c, tipHtml(day(e.iso) + (e.v ? ' · ' + e.v.join('، ') : ''), bd(e.e))); if (st.run && e.y === st.y1) c.classList.add('pop'); if (e.n) lab.push([ex, ey, e]); });
+    put.forEach(([ex, ey, e]) => { const live = on.has(e.i), c = S(s, 'circle', { cx: ex, cy: ey, r, fill: e.n ? C.or : C.navy, stroke: C.white, 'stroke-width': 1.5 }); if (!live) { c.setAttribute('class', 'dim'); return; } shownDots.push([ex, ey, e, c]); act(c, `${e.e}، ${day(e.iso)}`, () => open(D.topics[t], [e])); hov(c, tipHtml(day(e.iso) + (e.v ? ' · ' + e.v.join('، ') : ''), bd(e.e))); if (st.run && e.y === st.y1) c.classList.add('pop'); if (e.n) lab.push([ex, ey, e]); });
     // the figures: above the dot, or below it, wherever nothing is in the way
     const boxes = put.map(p => [p[0] - r, p[1] - r, p[0] + r, p[1] + r]), fs = slim ? 12 : .95 * f; lab.forEach(([ex, ey, e]) => { const word = e.n[2] ? e.n[0] + ' ' + e.n[2] : e.n[0], tw = word.length * fs * .56 + 4; for (const [dx, dy] of NEAR) { const lx = ex + dx * (r + tw / 2 + 2), ly = ey + dy * (r + .65 * fs), b = [lx - tw / 2, ly - .55 * fs, lx + tw / 2, ly + .55 * fs]; if (b[0] < 0 || b[2] > w - (slim ? 0 : side) + f || /* the letters are shorter than their box: it may cross the row's hairline by a little */ b[1] < y0 + (slim ? 1.6 * f : -3) || b[3] > y0 + lh + (slim ? -1 : 3) || boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; boxes.push(b); T(s, lx, ly, word, { w: 800, s: fs, halo: C.white, st: ';pointer-events:none' }); break; } });
   });

@@ -104,6 +104,8 @@ const RUNS = {
     eq(meant >= 73, true, `a finger 9 px off a dot finds its event in the sheet, ${meant} times of 80`); eq([exact === tried, wrong].join(' '), 'true ', 'the sheet holds the dots within 22 px, all of them, the nearest first');
     // a national decision keeps its number
     await p.locator('#field g.hit').nth(4).locator('circle').tap(); eq((await sheet(p)).t.startsWith('قرار وطني'), true, 'the number of a national decision still opens it');
+    // pressed without a finger, as a screen reader may, after a touch elsewhere: the dot opens as itself
+    { const d = await p.evaluate(DOT, [0, 0, 0]); await p.touchscreen.tap(d.x, d.y); await sheet(p); const last = await p.evaluate(() => { const n = [...document.querySelectorAll('#field circle.hit')].at(-1); n.dispatchEvent(new MouseEvent('click', { bubbles: true })); return n.getAttribute('aria-label').replace(/، [^،]*$/, ''); }); eq((await sheet(p)).a.join('|'), last, 'a dot pressed without a finger opens as itself'); }
     // only what the filters leave
     await year(p, 2023).tap(); const m = await p.locator('#field circle.hit').count(), d = await p.evaluate(DOT, [m >> 1, 0, 0]); await p.touchscreen.tap(d.x, d.y); const years = await p.locator('#dl li').evaluateAll(a => [...new Set(a.map(n => /\d+\/\d+\/(\d+)/.exec(n.children[1].textContent)[1]))].join()); eq([m < 80, years].join(), 'true,2023', 'with one year chosen, only its events');
   },
