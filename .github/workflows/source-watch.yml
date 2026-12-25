@@ -1,4 +1,4 @@
-# Every Sunday: has DataSaudi published a new quarter, or revised one? If so, open one issue. It changes and publishes nothing.
+# Every Sunday: has DataSaudi published a new quarter, or revised one? If so, open an issue, one for each change. It changes and publishes nothing.
 name: Watch the source
 
 on:
@@ -25,17 +25,18 @@ jobs:
         run: |
           code=0; node tools/data/check-source.mjs > report.txt 2>&1 || code=$?
           cat report.txt; echo "code=$code" >> "$GITHUB_OUTPUT"
-      - name: Open an issue, unless one is open
-        if: steps.compare.outputs.code == '1'
+      - name: Open an issue, unless this very change has one open
+        if: steps.compare.outputs.code == '10'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # the whole title is compared here: a search would read its colon and its "or" as search syntax
-          title='DataSaudi: new or revised figures'
+          # the title carries a mark of the report: the same report every Sunday opens nothing more, and a further change is not silenced by an issue left open.
+          # The whole title is compared here: a search would read its colon and its "or" as search syntax
+          title="DataSaudi: new or revised figures ($(sha256sum report.txt | cut -c1-8))"
           gh issue list --state open --limit 200 --json title --jq '.[].title' > open.txt
           grep -Fxq "$title" open.txt || gh issue create --title "$title" --body-file report.txt
       - name: Fail when the source could not be read
-        if: steps.compare.outputs.code != '0' && steps.compare.outputs.code != '1'
+        if: steps.compare.outputs.code != '0' && steps.compare.outputs.code != '10'
         run: exit 1
       # GitHub turns a schedule off after 60 days without activity in a public repository, and a quarter is longer than that. A refusal here says nothing
       # of the figures, so it fails nothing; a schedule that is already off has to be turned on by hand
