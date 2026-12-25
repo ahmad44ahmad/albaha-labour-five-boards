@@ -81,7 +81,7 @@
  .ind .r{grid-template-columns:minmax(0,1fr) auto auto;gap:.2rem .8rem;padding-block:.35rem .55rem}
  .ind .nm{min-height:2.75rem}
  .ind .tk{grid-column:1/-1;grid-row:2;margin-block-start:.1rem}
- .lad{display:block}
+ .lad{display:block;min-height:24.5rem} /* as tall without its rows: the page must not jump under the finger when the years pass 2023 */
  .lad .l{grid-template-columns:1.5rem 7.2rem minmax(0,1fr) 3.5rem;min-height:1.75rem}
  .pay{height:7rem}
  .pay .mid>span{display:none}

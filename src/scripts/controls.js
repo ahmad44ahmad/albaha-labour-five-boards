@@ -9,7 +9,7 @@ import { open } from './evidence.js';
 import { B, FT, LENS, SEX, VIEW, JOBS, UNRANKED, KINDS, ALL_TOPICS, ALL_EVENTS, NEXT } from '../data/copy.js';
 import { race, quarter } from './boards/race.js';
 import { gap, both } from './boards/gap.js';
-import { ranks, rankOf, start, unranked, yname } from './boards/ranks.js';
+import { ranks, rankOf, start, missing, unranked, yname } from './boards/ranks.js';
 import { field } from './boards/field.js';
 import { weight, result } from './boards/weight.js';
 import { TWO, saudis } from './boards/private.js';
@@ -28,7 +28,7 @@ const desc = () => [st.k === 'n' && KINDS[1][1], st.t && D.topics[st.t], st.y0 =
 const KPI = [
   () => { if (st.lens === 'p') { const a = TWO[1]; return [[p1(a.w), 'حصة النساء في الباحة', 1], [p1(a.kw), 'في المملكة'], [p1(saudis(a)), 'السعوديون من العاملين'], [nf(a.s), 'عدد السعوديين']]; } const k = st.lens, q = st.q; return [[p1(X.share(k, BA, q)), 'حصة النساء في الباحة', 1], [p1(X.share(k, KSA, q)), 'في المملكة'], [X.rank(i => X.share(k, i, q)), 'المرتبة من 13'], [nf(X.n(k, 'f', BA, q)), 'عدد السعوديات']]; },
   () => { const y = SEX[st.sex].base, a = both(y), b = both(2026); return [[p1(b.a), 'الباحة، آخر 4 أرباع', 1], [p1(b.k), 'المملكة'], [pp(b.d), 'الفارق'], [pp(a.d), 'الفارق في ' + y]]; },
-  () => { const y = st.yr, live = X.IND.filter(d => !start(d, y)), n = f => live.filter(f).length, place = f => n(d => !unranked(d, y) && f(rankOf(d, y))); return [[place(r => r <= 3), 'ضمن الثلاث الأولى', 1], [n(d => d.hi ? d.f(BA, y) > d.f(KSA, y) : d.f(BA, y) < d.f(KSA, y)), 'أفضل من المملكة'], [place(r => r >= 11), 'ضمن الثلاث الأخيرة'], [live.length, 'مؤشرات مقيسة']]; },
+  () => { const y = st.yr, live = X.IND.filter(d => !start(d, y) && !missing(d, y)), n = f => live.filter(f).length, place = f => n(d => !unranked(d, y) && f(rankOf(d, y))); return [[place(r => r <= 3), 'ضمن الثلاث الأولى', 1], [n(d => d.hi ? d.f(BA, y) > d.f(KSA, y) : d.f(BA, y) < d.f(KSA, y)), 'أفضل من المملكة'], [place(r => r >= 11), 'ضمن الثلاث الأخيرة'], [live.length, 'مؤشرات مقيسة']]; },
   () => { const e = F(); return [[e.length, 'الأحداث'], [e.filter(a => a.n).length, 'تحمل رقماً', 1], [new Set(e.map(a => a.t)).size, 'أنواع العمل'], [new Set(e.map(a => a.y)).size, 'السنوات']]; },
   () => { const s = X.sim(st.aw, st.am, st.jobs); return [[s.rank, 'المرتبة من 13', 1], [p1(s.share(BA)), 'حصة النساء'], [nf(s.n), 'المشتركون السعوديون'], [p1(s.saudi), 'السعوديون من المشتركين']]; },
 ];
@@ -47,7 +47,7 @@ function phone() {
 function phoneRender() {
   dock.hidden = timeless();
   // the years' bars: what the board counts in each year
-  const v = years().map(y => dock.hidden ? 0 : st.b === 0 ? X.share(st.lens, BA, X.lastQ(y)) : st.b === 2 ? (d => unranked(d, y) ? 0 : 14 - rankOf(d, y))(X.IND.find(d => d.k === st.ind)) : F('y').filter(e => e.y === y).length), mx = Math.max(1, ...v);
+  const v = years().map(y => dock.hidden ? 0 : st.b === 0 ? X.share(st.lens, BA, X.lastQ(y)) : st.b === 2 ? (d => unranked(d, y) || missing(d, y) ? 0 : 14 - rankOf(d, y))(X.IND.find(d => d.k === st.ind)) : F('y').filter(e => e.y === y).length), mx = Math.max(1, ...v);
   $$('.yrs button').forEach((n, i) => n.setAttribute('style', '--h:' + (v[i] / mx).toFixed(3)));
   next.innerHTML = `<span>${st.b < B.length - 1 ? NEXT.next : NEXT.first}</span><b>${B[(st.b + 1) % B.length].n}</b>`;
 }

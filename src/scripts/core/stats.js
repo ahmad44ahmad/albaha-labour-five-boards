@@ -18,10 +18,9 @@ export function stats(D) {
   const span = (list, y) => y === 2026 ? list.map((_, j) => j).slice(-4) : at(list, y);
   const yn = (k, s, i, y) => mean(at(D.aq, y).map(q => n(k, s, i, q)));
   const yshare = (k, i, y) => 100 * yn(k, 'f', i, y) / (yn(k, 'f', i, y) + yn(k, 'm', i, y));
-  const rate = (t, s, i, y) => i === KSA ? mean(span(D.sq, y).map(q => D[t + 'k'][s][q])) : mean(span(t === 'e' ? D.eq : D.sq, y).map(q => D[t][s][i][q]));
-  // employed Saudis to all Saudis of 15 and over, one quarter. GASTAT's table has the regions only: the Kingdom's is participation x
-  // (1 - unemployment), which gives its published 45.94% for 2025-Q4 to the second decimal
-  const emp = (s, i, q) => { const j = D.sq.indexOf(q); return i === KSA ? D.pk[s][j] * (1 - D.uk[s][j] / 100) : D.e[s][i][D.eq.indexOf(q)]; };
+  const rate = (t, s, i, y) => mean(span(t === 'e' ? D.eq : D.sq, y).map(q => (i === KSA ? D[t + 'k'][s] : D[t][s][i])[q]));
+  // employed Saudis to all Saudis of 15 and over, one quarter; the Kingdom's is the total row of the same table
+  const emp = (s, i, q) => (i === KSA ? D.ek[s] : D.e[s][i])[D.eq.indexOf(q)];
   // the quarters in which the source splits the regions in a way its own neighbours contradict (tools/data/build-data.mjs finds them)
   const odd = (i, q) => D.odd.r.includes(i) && D.odd.q.includes(D.aq[q]), oddYear = (i, y) => at(D.aq, y).some(q => odd(i, q));
   const grow = (s, i, y) => yn('g', s, i, y) / yn('g', s, i, 2017);
@@ -33,7 +32,7 @@ export function stats(D) {
   const held = (k, q) => { const v = heldShare(k, q), over = (i, j) => share(k, i, j) > heldShare(k, j); return { v, rank: 1 + P.filter(i => i !== BA && share(k, i, q) > v).length, turns: k === 'c' ? [] : D.odd.r.filter(i => odd(i, q) && [-1, 1].some(d => over(i, near(q, d)) !== over(i, q))) }; };
   // the quarter in which a count of the registers is highest
   const peak = f => D.aq.reduce((a, _, j) => f(j) > f(a) ? j : a, 0);
-  /* board 3's indicators. hi: more is better; up: the group "where we lead"; g: counted from social insurance */
+  /* board 3's indicators. hi: more is better; up: the group "where we lead"; g: counted from social insurance; from: the first year the source has */
   const times = v => '×' + v.toFixed(2);
   const IND = [
     { k: 'wt', g: 1, up: 1, hi: true, f: (i, y) => yshare('t', i, y), fmt: p1 },
@@ -43,6 +42,7 @@ export function stats(D) {
     { k: 'ut', survey: 1, up: 0, hi: false, f: (i, y) => rate('u', 't', i, y), fmt: p1 },
     { k: 'uf', survey: 1, up: 0, hi: false, f: (i, y) => rate('u', 'f', i, y), fmt: p1 },
     { k: 'pt', survey: 1, up: 0, hi: true, f: (i, y) => rate('p', 't', i, y), fmt: p1 },
+    { k: 'et', survey: 1, from: 2023, up: 0, hi: true, f: (i, y) => rate('e', 't', i, y), fmt: p1 },
     { k: 'gm', g: 1, up: 0, hi: true, f: (i, y) => grow('m', i, y), fmt: times },
   ];
   /* board 5: Al-Baha's social insurance with aw more women and am more men, the other regions as they are. jobs says where the added

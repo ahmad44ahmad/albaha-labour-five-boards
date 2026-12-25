@@ -19,7 +19,7 @@ npm test               # build, then every check side by side; ENGINES=chromium,
 - `verify:sim`: board 5's goals against a search on the source table; `--self-test` plants four faults (the prototype's bar among them).
 - `verify:layout` / `verify:phone`: every state of every board, by its address and by its tab: labels or dots on one another, text outside its card, a chart
   drawn for another size than it is shown at, a percent sign on the wrong side, sideways scroll, words under 12 px, a face that is not loaded; board 4's sheet of events and every tooltip too. `--self-test` spoils the page
-  seven ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
+  eight ways, each to be caught by its own measure. One visible page per window: a hidden tab draws slowly.
 - `verify:phone` also runs `phone.mjs`: on a phone the chart that plays is brought between the tabs and the dock before its years go on, and the first
   visit's opening waits for it; both engines' touch, with and without `scrollend`, and what the page showed at each step.
 - `verify:behave`: playing, dragging the years, filters, sliders, dialog, touch. `verify:keys`: the keyboard, names, roles, states.
@@ -32,7 +32,9 @@ npm test               # build, then every check side by side; ENGINES=chromium,
   crosses a change of estimate or questionnaire: the Kingdom 2021 and 2025, the regions 2021, 2023 and 2025; and, once its data are added,
   2027-Q1 in social insurance, the civil service and the two together (health staff move from one register to the other). Compare the same quarter with the same quarter.
 - What does not flatter stays on the page: the fall in men, participation, the private sector's Saudi share, the rate of labour cases.
-- A rank is shown only where it does not turn on counts the source contradicts (`unranked()` in `boards/ranks.js`).
+- A rank is shown only where it does not turn on counts the source contradicts (`unranked()` in `boards/ranks.js`). An indicator the source has only from a
+  later year (`from` in `core/stats.js`) has no value, dots, place or bar before it, and is not counted (`missing()`): never `unranked()`, whose lead speaks of growth.
+- The Kingdom's employment ratio is the total row of the regional table (`ek`), not participation x (1 - unemployment): that stays in `check-copy.mjs`, as a counter-check.
 - National decisions beside local numbers: never a cause.
 - An event on board 4 was opened at its public source; its wording (`text` in `sources/labour-events.json`) may be narrower than the register's,
   never wider. `also` = later rows of the same matter, not counted: they open under their event (`evidence.js`). Governorate tags are read from the words shown, never typed.

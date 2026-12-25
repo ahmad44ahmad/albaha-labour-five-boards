@@ -25,6 +25,8 @@ const both = (n, m, q, o) => ({ f: table(n, m, 'f', q, o), m: table(n, m, 'm', q
 const last = aq.at(-1), all = p => S.gosi.filter(r => r.Quarter === last && r.Sex === SEX.t && (r.Nationality === SA || r.Nationality === 'غير سعودي') && r['Province ID'] === p).reduce((s, r) => s + r.Participants, 0);
 const round = (t, k) => t.map(a => a.map(v => +v.toFixed(k)));
 const emp = three('emp', 'Ratio', eq); for (const k in emp) emp[k] = round(emp[k], 2);
+// the Kingdom's ratio is the table's own total row, found by its name: this subject has no table of the Kingdom
+const KSA = 'المجموع الكلي', empK = Object.fromEntries(Object.keys(emp).map(k => [k, eq.map(q => +must(S.emp.find(r => r.Province === KSA && r.Nationality === SA && r.Sex === SEX[k] && r.Quarter === q)?.Ratio, `emp ${KSA} ${k} ${q}`).toFixed(2))]));
 
 // GOSI offices' average pay, private sector, Saudis; the platform's Arabic office names are machine translations
 const OFF = { 1: 'الرياض', 2: 'القصيم', 3: 'حائل', 4: 'الخرج', 5: 'جدة', 6: 'مكة المكرمة', 7: 'المدينة المنورة', 8: 'تبوك', 9: 'الطائف', 10: 'ينبع', 11: 'الشرقية', 12: 'الأحساء', 13: 'الجوف', 14: 'الجبيل', 15: 'حفر الباطن', 16: 'الحدود الشمالية', 17: 'عسير', 18: 'جازان', 19: 'الباحة', 20: 'نجران', 21: 'بيشة', 22: 'الدوادمي' };
@@ -75,7 +77,7 @@ const out = {
   read: S.read.slice(0, 10), reg: P.map(p => names.get(p)), aq, sq, eq,
   g: both('gosi', 'Participants', aq), c: both('civil', 'Employees', aq), all: P.map(all),
   u: three('unemp', 'Unemployment Rate', sq), uk: three('unempK', 'Unemployment Rate', sq, { region: false }),
-  p: three('part', 'Participation Rate', sq, { holes: true }), pk: three('partK', 'Participation Rate', sq, { region: false, holes: true }), e: emp,
+  p: three('part', 'Participation Rate', sq, { holes: true }), pk: three('partK', 'Participation Rate', sq, { region: false, holes: true }), e: emp, ek: empK,
   payYear: py, pay, pay16, payHist, priv, est, term, ss, pop, law, npo, odd: { r: Object.keys(odd).map(Number), q: Object.values(odd)[0] || [] }, topics: L.topics, ev: L.ev.map(event).sort(by), nat: L.national.map(event).sort(by),
 };
 if (new Set(out.ev.map(e => e.i)).size !== out.ev.length) throw new Error('an event is listed twice');
