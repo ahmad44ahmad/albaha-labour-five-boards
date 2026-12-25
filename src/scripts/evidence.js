@@ -1,7 +1,7 @@
 /* the evidence dialog: the events behind any number, each with its source */
 import { D } from './core/data.js';
 import { $, el, narrow } from './core/dom.js';
-import { cnt, day, bd } from './core/format.js';
+import { cnt, later as more, day, bd } from './core/format.js';
 import { FIND } from '../data/copy.js';
 
 /* one spelling for the search: no marks (a hamza on its letter is one, once the letter is taken apart), ه for ة and ي for ى, any keyboard's digits,
@@ -15,10 +15,12 @@ const find = () => {
   $('#dm').textContent = !w.length ? '' : n ? FIND.n(n) : FIND.none; $('#dlg').scrollTop = 0;
 };
 
-/* es = the events; each brings the later rows of the same matter (also), or those of them that `later` keeps. The title counts the events */
+/* es = the events; each brings the later rows of the same matter (also), or those of them that `later` keeps. The title counts the events, and the later
+   rows apart from them. */
 export const open = (title, es, later = () => true) => {
-  rows = []; $('#dt').innerHTML = title + (es.length > 1 ? ': ' + cnt(es.length) : '');
-  $('#dl').replaceChildren(...[...es].sort((a, b) => a.iso < b.iso ? -1 : 1).flatMap(e => [e, ...(e.also || []).filter(later)]).map(e => {
+  const all = [...es].sort((a, b) => a.iso < b.iso ? -1 : 1).flatMap(e => [e, ...(e.also || []).filter(later)]), extra = all.length - es.length;
+  rows = []; $('#dt').innerHTML = title + (es.length > 1 ? ': ' + cnt(es.length) + (extra ? '، و' + more(extra) : '') : '');
+  $('#dl').replaceChildren(...all.map(e => {
     const li = el('li', e.n ? 'm' : ''); li.append(el('p', '', bd(e.e)), el('p', '', day(e.iso) + ' · ' + (D.topics[e.t] || (es.includes(e) ? title : 'متابعة')) + (e.v ? ' · ' + e.v.map(g => `<span class="tag">${g}</span>`).join(' ') : '')));
     const p = el('p', '', 'المصدر: '), a = el('a'); a.href = e.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = e.s; a.dir = /[ء-ي]/.test(e.s) ? 'rtl' : 'ltr'; p.append(a); li.append(p); rows.push([li, plain([e.e, e.iso.slice(0, 4), e.s].join(' '))]); return li; }));
   $('#dq').value = ''; $('#dq').hidden = rows.length <= MANY; find();
