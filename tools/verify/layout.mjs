@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { ENGINES, launch, counter, calm, context, opt, framed } from './common.mjs';
 
 const SHOTS = opt('shots', ''); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]],
+const WIDE = [[1560, 900], [1366, 768], [1200, 640], [1920, 900], /* small laptops and a low window: the stage scrolls */ [1366, 650], [1280, 585], [1920, 500]], PHONES = [[440, 780], [390, 664], [360, 600], [932, 380], [820, 1180]],
   /* a window beside another one, and half an office screen: the column too, with a mouse */ NARROW = [[682, 601], [960, 945]];
 
 /* the states of each board, reached as a reader reaches them; true: the tooltips there are others than when the board opens, and are measured, at every size */
@@ -62,7 +62,7 @@ const MEASURE = phone => {
     'too small to press': [...document.querySelectorAll('button,select,input')].filter(seen).filter(n => { const r = n.getBoundingClientRect(); return r.height < 24 || r.width < 24; }).map(name),
     'tabs out of view': [...document.querySelectorAll('nav button')].filter(n => { const r = n.getBoundingClientRect(); return r.left < 0 || r.right > W; }).map(name),
   }); else { const f = document.querySelector('.foot').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(), t = document.querySelector('.head').getBoundingClientRect(), k = document.querySelector('.kpi').getBoundingClientRect(), h = document.querySelector('.head p').getBoundingClientRect();
-    out['off the stage'] = [f.bottom > innerHeight + 1 ? 'foot' : '', s.height < 560 * K ? 'the board is squeezed to ' + Math.round(s.height / K) : '', h.left < k.right && document.querySelector('h1').getClientRects().length && h.left < k.right - 1 ? 'the lead runs under the numbers' : '', t.height > 130 * K ? 'the headline is too tall' : ''].filter(Boolean); }
+    out['off the stage'] = [f.bottom + scrollY > root.scrollHeight + 1 || root.scrollHeight - innerHeight > (root.classList.contains('tall') ? 400 : 0) ? `the foot ends at ${Math.round(f.bottom + scrollY)}, the page at ${root.scrollHeight}, the window at ${innerHeight}` : '', /* no smaller than the window's width asks for */ K < Math.min(.8, W / 1560) - .021 ? 'drawn at ' + K.toFixed(2) + ': too small to read' : '', s.height < 560 * K ? 'the board is squeezed to ' + Math.round(s.height / K) : '', h.left < k.right && document.querySelector('h1').getClientRects().length && h.left < k.right - 1 ? 'the lead runs under the numbers' : '', t.height > 130 * K ? 'the headline is too tall' : ''].filter(Boolean); }
   return Object.entries(out).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${[...new Set(v)].slice(0, 4).join(' | ')}${v.length > 4 ? ` … ${v.length}` : ''}`);
 };
 
@@ -71,7 +71,7 @@ const TIPS = () => {
   const t = document.querySelector('#tip'), b = document.querySelector('#b' + document.body.dataset.b), bad = []; let n = 0; const Y = scrollY;
   for (const g of b.querySelectorAll('[aria-label]')) { if (!g.isConnected || !g.getBoundingClientRect().width) continue; if (document.body.scrollHeight > innerHeight + 2) g.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = g.getBoundingClientRect(), o = { pointerType: 'mouse', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
     g.dispatchEvent(new PointerEvent('pointerenter', o)); if (getComputedStyle(t).display === 'none') continue; n++;
-    const q = t.getBoundingClientRect(), z = Math.min(...[t, ...t.querySelectorAll('*')].map(m => parseFloat(getComputedStyle(m).fontSize))), why = [z < 12 && innerWidth !== 1366 && innerWidth !== 1200 ? z + ' px' : '', q.left < 0 || q.right > innerWidth + 1 || q.top < 0 || q.bottom > innerHeight + 1 ? 'outside the window' : '', t.scrollWidth > t.clientWidth + 1 ? 'wider than its box' : '', /NaN|undefined|Infinity/.test(t.textContent) ? 'a number that is not one' : ''].filter(Boolean); if (why.length) bad.push(`${why.join(', ')} («${t.textContent.slice(0, 30)}»)`);
+    const q = t.getBoundingClientRect(), z = Math.min(...[t, ...t.querySelectorAll('*')].map(m => parseFloat(getComputedStyle(m).fontSize))), why = [z < 12 && ![1366, 1280, 1200].includes(innerWidth) ? z + ' px' : '', q.left < 0 || q.right > innerWidth + 1 || q.top < 0 || q.bottom > innerHeight + 1 ? 'outside the window' : '', t.scrollWidth > t.clientWidth + 1 ? 'wider than its box' : '', /NaN|undefined|Infinity/.test(t.textContent) ? 'a number that is not one' : ''].filter(Boolean); if (why.length) bad.push(`${why.join(', ')} («${t.textContent.slice(0, 30)}»)`);
     g.dispatchEvent(new PointerEvent('pointerleave', o)); }
   scrollTo({ top: Y, behavior: 'instant' }); return { n, bad: bad.length ? [`a tooltip: ${[...new Set(bad)].slice(0, 3).join(' | ')} … ${bad.length} of ${n}`] : [] };
 };
